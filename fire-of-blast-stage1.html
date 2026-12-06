@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lanebreaker · Stage 1</title>
+<title>Fire of Blast · Stage 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -488,7 +488,7 @@ function drawFoe2(e){const M=MON[e.ty],set=SPR['m'+e.ty],x=e.x-G.cam,s=sc(e.z)/1
 
 /* ---------- loading ---------- */
 function drawLoad(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1218');g.addColorStop(1,'#0f0809');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='46px '+FT1;ctx.fillText('LANEBREAKER',W/2,200);ctx.fillStyle='#ffb347';ctx.font='16px '+FT1;ctx.fillText('STAGE 1 · BRIGHT MEADOWS',W/2,232);
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='46px '+FT1;ctx.fillText('FIRE OF BLAST',W/2,200);ctx.fillStyle='#ffb347';ctx.font='16px '+FT1;ctx.fillText('STAGE 1 · BRIGHT MEADOWS',W/2,232);
  bar(W/2-200,290,400,14,G.prog||0,'#ff6a3d','#3a2a2e');ctx.font='15px '+FT2;ctx.fillStyle='#e8dccf';ctx.fillText(G.loadMsg||'Loading art from Higgsfield and keying the green screens…',W/2,330);
  if(FAIL.length){ctx.fillStyle='#bfae9f';ctx.font='12px '+FT2;ctx.fillText('Fallback art for: '+FAIL.slice(0,6).join(', ')+(FAIL.length>6?' …':''),W/2,356)}}
 async function boot(){let done=0,total=0;const jobs=[];const add=pr=>{total++;jobs.push(pr.catch(e=>{FAIL.push(String(e&&e.message||e))}).then(r=>{done++;G.prog=done/total;return r}))};
@@ -604,7 +604,7 @@ function wrapT(t,x,y,w,lh){const ws=t.split(' ');let l='';for(const s of ws){if(
 const CX=i=>45+i*300,CY=126,CW=270,CH=360;
 function drawSelect(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#2b1218');g.addColorStop(1,'#0f0809');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  ctx.globalAlpha=.08;for(let i=0;i<10;i++)poly('#ff6a3d',[i*120-60,H,i*120+20,0,i*120+50,0,i*120-30,H]);ctx.globalAlpha=1;
- ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='46px '+FT1;ctx.fillText('LANEBREAKER',W/2,66);ctx.fillStyle='#ffb347';ctx.font='16px '+FT1;ctx.fillText('Choose your fighter',W/2,98);
+ ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='46px '+FT1;ctx.fillText('FIRE OF BLAST',W/2,66);ctx.fillStyle='#ffb347';ctx.font='16px '+FT1;ctx.fillText('Choose your fighter',W/2,98);
  CL.forEach((d,i)=>{const x=CX(i),on=G.sel===i;rr(x,CY,CW,CH,16,on?'#3a2026':'#21141a');if(on){ctx.strokeStyle='#ff6a3d';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(x,CY,CW,CH,16);ctx.stroke()}
   ell(x+CW/2,CY+178,60,12,'rgba(0,0,0,.35)');
   const t=G.tick%80,demo=on?{dir:1,walk:G.tick*.28,mv:0,aa:d.rest,ext:0,kick:0,lean:0}:{dir:1,walk:0,mv:0,aa:d.rest,ext:0,kick:0};

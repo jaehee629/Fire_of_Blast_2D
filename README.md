@@ -1,4 +1,4 @@
-# Fire of Blast 2D — Lanebreaker
+# Fire of Blast
 
 A belt-scroll 2D action game that runs in any browser from a single HTML file. All art (hero and monster sprite sheets, backgrounds) is baked into `index.html`, so it plays offline.
 
