@@ -17,7 +17,12 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.0
+## What's new in v0.8.1
+- Monsters now enter from each map's road entrances and gates (the nearest one at least 240 px from the player), never from random spots.
+- Enemies path around cliffs, trees, walls and water using a flow field over the collision grid, and rush when they are far away.
+- Any enemy that stops moving for about 1.5 s is moved to the nearest reachable cell.
+
+## v0.8.0
 - Top-down view. The five side-scrolling backgrounds are replaced by painted top-down maps (Higgsfield, 1344x752, shown at 1.4x).
 - The camera scrolls in both directions. Cliffs, walls, trees, buildings and water block movement, using a 16px collision grid built from each map.
 - Waves start on a timer instead of at a scroll position, and enemies appear around the player. After the last wave an EXIT marker appears; walk onto it to move to the next area.
