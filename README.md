@@ -17,7 +17,13 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.7.1
+## What's new in v0.8.0
+- Top-down view. The five side-scrolling backgrounds are replaced by painted top-down maps (Higgsfield, 1344x752, shown at 1.4x).
+- The camera scrolls in both directions. Cliffs, walls, trees, buildings and water block movement, using a 16px collision grid built from each map.
+- Waves start on a timer instead of at a scroll position, and enemies appear around the player. After the last wave an EXIT marker appears; walk onto it to move to the next area.
+- Characters, items, the status window and skills are unchanged.
+
+## v0.7.1
 - The treasure chest is drawn at about 40% of its v0.7.0 size, with the glow and opening burst scaled to match.
 
 ## v0.7.0
