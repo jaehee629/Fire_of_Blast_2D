@@ -16,9 +16,18 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - K: key settings (every key can be rebound; settings are saved in the browser)
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
-- Double-tap left or right: run
 
-## What's new in v0.4.0
+## What's new in v0.5.0
+- Status window (S) rebuilt in a classic ARPG layout:
+  - Left panel: Attributes (Strength, Dex, Life, Energy, with + buttons) and combat numbers (Damage %, Hit chance, Dodge, Defense, Max HP, Max MP, Speed).
+  - Middle panel: the character, with equipment slots around the body (helmet at the top, necklace beside it, armor on the chest, gloves and rings at the sides, boots at the feet).
+  - Right panel: the 16-slot bag.
+- Item comparison: hovering a bag item or a worn item shows how every stat would change, in blue with + for increases and red with - for decreases. It shows both in the tooltip and next to the stat values.
+- Dex now also raises dodge against enemy attacks.
+- The villager dies from a single enemy hit, so protect him.
+- Double-tap run removed.
+
+## v0.4.0
 - Status window (S) redesigned: Stats on the left, and on the right an equipment doll with slots for helmet, necklace, gloves, left ring, armor, right ring and boots around the character, plus a 16-slot bag. Click a bag item to wear it; click a worn item to put it in the bag. New items go to the bag when their slot is already taken.
 - Skill tree moved to its own Skills tab; the Tab key (rebindable) switches tabs.
 - Villager NPC with Higgsfield art (a frightened peasant boy). He now runs away from monsters and keeps moving instead of standing still, until rescued.
