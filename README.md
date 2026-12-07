@@ -17,7 +17,11 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.6.0
+## What's new in v0.7.0
+- Monsters now spawn from every side: from the front, from behind, from the far lane and from the near lane, with a dust burst when they appear on screen.
+- New painted treasure chest (Higgsfield art) with closed and open states, an idle glow, and a burst of light and sparkles when opened.
+
+## v0.6.0
 - New Belt equipment slot, below the armor in the status window. Belts come in Normal, Rare and Unique for each class, with Higgsfield icons (84 items in total now).
 - Potion capacity: 1 of each potion without a belt, 2 of each with a belt. The status window shows "Potions each", and the item comparison shows the change.
 
@@ -47,7 +51,7 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Key settings screen
 
 ## Earlier versions
-- v0.2.0: equipment slots, Space dodge, monsters spawn only ahead, villager rescue
+- v0.2.0: equipment slots, Space dodge, monsters spawn only ahead (changed in v0.7.0), villager rescue
 - v0.1.2: attack origin fix
 - v0.1.1: rename
 - v0.1.0: first release
