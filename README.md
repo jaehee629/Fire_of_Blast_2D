@@ -7,7 +7,8 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 ## Controls
 - Arrow keys: move
 - F: attack (press 3 times for the combo)
-- Space: dodge (10 s cooldown)
+- Space: jump (press F in the air for the jump attack)
+- G: dodge / slide (10 s cooldown)
 - Q / W / E / R: skills
 - 1-4: potions
 - S: status window
@@ -17,7 +18,12 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.1
+## What's new in v0.8.2
+- Space is Jump again (press F in the air for the jump attack).
+- G is Dodge / slide: brief invulnerability, 10 s cooldown unchanged.
+- The key settings screen, HUD hints, tutorial and help text are updated. A previously saved key layout that had Space as dodge is migrated automatically.
+
+## v0.8.1
 - Monsters now enter from each map's road entrances and gates (the nearest one at least 240 px from the player), never from random spots.
 - Enemies path around cliffs, trees, walls and water using a flow field over the collision grid, and rush when they are far away.
 - Any enemy that stops moving for about 1.5 s is moved to the nearest reachable cell.

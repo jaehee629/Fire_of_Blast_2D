@@ -37,7 +37,8 @@ ul{margin:0;padding-left:1.1em}li{margin-bottom:6px}li b{color:var(--ink)}
 <dl class="keys">
 <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Move along the road and into the foreground or background</dd>
 <dt><kbd>F</kbd></dt><dd>Attack. Press three times for the combo; the third hit stops time for a beat</dd>
-<dt><kbd>Space</kbd></dt><dd>Dodge: press as an enemy attacks to slip through it (brief invulnerability, 10 s cooldown)</dd>
+<dt><kbd>Space</kbd></dt><dd>Jump. Press F in the air for a jump attack</dd>
+<dt><kbd>G</kbd></dt><dd>Dodge / slide: press as an enemy attacks to slip through it (brief invulnerability, 10 s cooldown)</dd>
 <dt><kbd>Enter</kbd></dt><dd>Talk to a rescued villager</dd>
 <dt><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd></dt><dd>Skills, cost MP. Q from level 1, W at 3, E at 6, R (ultimate) at 10</dd>
 <dt><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></dt><dd>Potions: Health, Mana, Elixir, Stone skin (one of each, two with a belt; monsters and chests drop more)</dd>
@@ -89,18 +90,19 @@ const FT1="'Russo One',system-ui,sans-serif",FT2="Outfit,system-ui,sans-serif";
 const K={},P={},B={a:0,j:0,g:0,q:0,w:0,e:0,rr:0};const BK=['a','j','g','q','w','e','rr'];
 
 /* ---------- key bindings ---------- */
-const ACTS=[['l','Move left'],['r','Move right'],['u','Move up'],['d','Move down'],['a','Attack'],['g','Dodge'],['q','Skill Q'],['w','Skill W'],['e','Skill E'],['rr','Skill R'],['p1','Potion 1'],['p2','Potion 2'],['p3','Potion 3'],['p4','Potion 4'],['st','Status window'],['ok','Confirm / Talk'],['p','Pause'],['keys','Key settings'],['skip','Skip tutorial'],['tab','Status / Skills tab']];
-const DEF_BIND={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'KeyF',g:'Space',q:'KeyQ',w:'KeyW',e:'KeyE',rr:'KeyR',p1:'Digit1',p2:'Digit2',p3:'Digit3',p4:'Digit4',st:'KeyS',ok:'Enter',p:'Escape',keys:'KeyK',skip:'Backspace',tab:'Tab'};
+const ACTS=[['l','Move left'],['r','Move right'],['u','Move up'],['d','Move down'],['a','Attack'],['j','Jump'],['g','Dodge / slide'],['q','Skill Q'],['w','Skill W'],['e','Skill E'],['rr','Skill R'],['p1','Potion 1'],['p2','Potion 2'],['p3','Potion 3'],['p4','Potion 4'],['st','Status window'],['ok','Confirm / Talk'],['p','Pause'],['keys','Key settings'],['skip','Skip tutorial'],['tab','Status / Skills tab']];
+const DEF_BIND={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'KeyF',j:'Space',g:'KeyG',q:'KeyQ',w:'KeyW',e:'KeyE',rr:'KeyR',p1:'Digit1',p2:'Digit2',p3:'Digit3',p4:'Digit4',st:'KeyS',ok:'Enter',p:'Escape',keys:'KeyK',skip:'Backspace',tab:'Tab'};
 let BIND=Object.assign({},DEF_BIND);try{Object.assign(BIND,JSON.parse(localStorage.getItem('fob_keys')||'{}'))}catch(e){}
+if(BIND.g==='Space'||!BIND.j){BIND.j='Space';BIND.g='KeyG'} /* v0.8.2: Space is jump again, G dodges */
 const MAP={};function rebuildMap(){for(const k in MAP)delete MAP[k];for(const a in BIND)MAP[BIND[a]]=a}rebuildMap();
 function saveKeys(){try{localStorage.setItem('fob_keys',JSON.stringify(BIND))}catch(e){}}
 function kn(a){const c=BIND[a]||'';return c.replace(/^Key/,'').replace(/^Digit/,'').replace('ArrowLeft','←').replace('ArrowRight','→').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('Escape','Esc').replace('Backspace','⌫')}
 function keysStep(){if(G.kwait)return;if(P.u){G.kc=(G.kc+ACTS.length-1)%ACTS.length;SFX.sel()}if(P.d){G.kc=(G.kc+1)%ACTS.length;SFX.sel()}if(P.ok||P.a){G.kwait=ACTS[G.kc][0];SFX.sel()}if(P.p||P.keys){G.mode='select';SFX.sel()}}
 function drawKeys(){ctx.fillStyle='#140d0f';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='30px '+FT1;ctx.fillText('Key settings',W/2,50);ctx.font='12px '+FT2;ctx.fillStyle='#bfae9f';ctx.fillText('↑ ↓ choose  ·  Enter then press a new key  ·  click a row works too  ·  Esc back  ·  Reset: click Reset',W/2,74);
- ACTS.forEach(([a,n],i)=>{const col=i<10?0:1,row=i%10,x=60+col*440,y=96+row*40,on=G.kc===i;rr(x,y,400,32,8,on?'#3a2026':'#21141a');if(on){ctx.strokeStyle='#ff6a3d';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,400,32,8);ctx.stroke()}
+ ACTS.forEach(([a,n],i)=>{const col=i<11?0:1,row=i%11,x=60+col*440,y=90+row*36,on=G.kc===i;rr(x,y,400,32,8,on?'#3a2026':'#21141a');if(on){ctx.strokeStyle='#ff6a3d';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,400,32,8);ctx.stroke()}
   ctx.textAlign='left';ctx.fillStyle='#e8dccf';ctx.font='14px '+FT2;ctx.fillText(n,x+14,y+21);ctx.textAlign='right';ctx.fillStyle=G.kwait===a?'#ffd36b':'#fff';ctx.font='15px '+FT1;ctx.fillText(G.kwait===a?'press a key…':kn(a),x+386,y+22)});
  rr(W-150,H-46,136,32,10,'#21141a');ctx.textAlign='center';ctx.font='13px '+FT1;ctx.fillStyle='#e8dccf';ctx.fillText('Reset to default',W-82,H-25)}
-function keysClick(x,y){if(x>W-150&&y>H-46){BIND=Object.assign({},DEF_BIND);rebuildMap();saveKeys();SFX.sel();return}ACTS.forEach(([a,n],i)=>{const col=i<10?0:1,row=i%10,xx=60+col*440,yy=96+row*40;if(x>xx&&x<xx+400&&y>yy&&y<yy+32){G.kc=i;G.kwait=a;SFX.sel()}})}
+function keysClick(x,y){if(x>W-150&&y>H-46){BIND=Object.assign({},DEF_BIND);rebuildMap();saveKeys();SFX.sel();return}ACTS.forEach(([a,n],i)=>{const col=i<11?0:1,row=i%11,xx=60+col*440,yy=90+row*36;if(x>xx&&x<xx+400&&y>yy&&y<yy+32){G.kc=i;G.kwait=a;SFX.sel()}})}
 ;
 addEventListener('keydown',e=>{if(G.kwait){e.preventDefault();if(e.code!=='Escape'){BIND[G.kwait]=e.code;rebuildMap();saveKeys()}G.kwait=null;SFX.sel();return}const k=MAP[e.code];if(!k)return;e.preventDefault();if(!e.repeat)P[k]=1;K[k]=1;au()});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
@@ -667,7 +669,7 @@ function hud(){const p=pl,d=p.d,S=G.S;
  [['q',kn('q')],['w',kn('w')],['e',kn('e')],['r',kn('rr')]].forEach(([k,lab],i)=>{const x=14+i*52,y=H-62;const S2=skOf(p,k),lv=skLv(p,k),on=lv>0&&S2,cd=p.cds[k]||0;rr(x,y,46,46,9,on?'rgba(18,10,12,.82)':'rgba(18,10,12,.45)');
   if(on){const name=k==='q'?d.sk:S2.n,c=skCost(p,k);ctx.globalAlpha=p.mp>=c&&!cd?1:.4;ctx.fillStyle=k==='r'?'#ffd36b':d.acc==='#f4e3b0'?'#ffb347':d.acc;ctx.font='18px '+FT1;ctx.textAlign='center';ctx.fillText(lab,x+23,y+22);ctx.font='10px '+FT2;ctx.fillStyle='#e8dccf';ctx.fillText(c+' MP',x+23,y+38);ctx.globalAlpha=1;if(cd){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,46,46*cd/(k==='r'?600:90))}ctx.fillStyle='#fff';ctx.font='9px '+FT2;ctx.textAlign='left';ctx.fillText('Lv'+lv,x+4,y+10)}
   else{ctx.fillStyle='#6d5b55';ctx.font='18px '+FT1;ctx.textAlign='center';ctx.fillText(lab,x+23,y+22);ctx.font='9px '+FT2;ctx.fillText(p.lvl>=UNL[k]?'pick (S)':'Lv '+UNL[k],x+23,y+38)}});
- ctx.font='10px '+FT2;ctx.fillStyle='#bfae9f';ctx.textAlign='left';ctx.fillText(kn('a')+' attack · '+kn('g')+' dodge · '+kn('st')+' status · '+kn('ok')+' talk',14,H-68);
+ ctx.font='10px '+FT2;ctx.fillStyle='#bfae9f';ctx.textAlign='left';ctx.fillText(kn('a')+' attack · '+kn('j')+' jump · '+kn('g')+' dodge · '+kn('st')+' status · '+kn('ok')+' talk',14,H-68);
  rr(228,H-34,84,18,9,'#21141a');rr(228,H-34,84*(p.dcd>0?1-p.dcd/DCD:1),18,9,p.dcd>0?'#3a5a7a':'#4a8ad0');ctx.fillStyle='#fff';ctx.font='10px '+FT2;ctx.textAlign='center';ctx.fillText(p.dcd>0?'Dodge '+Math.ceil(p.dcd/60)+'s':kn('g')+' · Dodge',270,H-21);
  /* potions */
  POT.forEach((q,i)=>{const x=W-14-(4-i)*44,y=H-56;rr(x,y,40,40,8,'rgba(18,10,12,.82)');ctx.globalAlpha=p.pot[i]?1:.3;rr(x+13,y+12,14,18,4,q.c);rr(x+16,y+8,8,5,1,'#5a3a2a');ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.font='10px '+FT2;ctx.textAlign='left';ctx.fillText(i+1,x+4,y+11);ctx.textAlign='right';ctx.font='12px '+FT1;ctx.fillText('x'+p.pot[i],x+37,y+37)});
@@ -768,7 +770,7 @@ function drawTalk(){const c=G.civ;rr(W/2-300,H-156,600,96,14,'rgba(18,10,12,.92)
 const TUT=[
  {t:()=>'Move with '+kn('l')+' '+kn('r')+' '+kn('u')+' '+kn('d')+'. You can walk in every direction.',ok:()=>G.tut.mv>=160},
  {t:()=>'Press '+kn('a')+' to attack. Three presses in a row make a combo.',ok:()=>G.tut.atk>=3},
- {t:()=>'Press '+kn('g')+' to dodge. Time it as an enemy strikes. 10 s cooldown.',ok:()=>G.tut.dg>=1},
+ {t:()=>'Press '+kn('g')+' to dodge (slide). Time it as an enemy strikes. 10 s cooldown. '+kn('j')+' jumps.',ok:()=>G.tut.dg>=1},
  {t:()=>'Press '+kn('q')+' for your class skill. It costs MP.',ok:()=>G.tut.sk>=1},
  {t:()=>'Press '+kn('st')+' to open the status window: stats, equipment, bag. '+kn('tab')+' shows the skill tree. '+kn('p1')+'-'+kn('p4')+' drink potions.',ok:()=>G.tut.st>=1},
  {t:()=>'Monsters can come from any side. Clear every wave, then head to the EXIT. Rescue the villager and open chests.',ok:()=>G.tut.go>=180}];
