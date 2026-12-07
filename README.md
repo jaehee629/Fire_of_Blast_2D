@@ -17,7 +17,10 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.7.0
+## What's new in v0.7.1
+- The treasure chest is drawn at about 40% of its v0.7.0 size, with the glow and opening burst scaled to match.
+
+## v0.7.0
 - Monsters now spawn from every side: from the front, from behind, from the far lane and from the near lane, with a dust burst when they appear on screen.
 - New painted treasure chest (Higgsfield art) with closed and open states, an idle glow, and a burst of light and sparkles when opened.
 

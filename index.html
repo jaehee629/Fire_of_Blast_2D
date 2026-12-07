@@ -182,7 +182,7 @@ function chestStep(){for(const c of G.chests||[]){if(c.open){c.t++;continue}if(a
  drops.push({k:'it',it:rollItem(WT.chest),x:c.x,z:c.z,life:1800,h:40,vh:5});if(R()<.5)drops.push({k:'pot',i:Math.floor(R()*4),x:c.x+26,z:c.z,life:900,h:30,vh:4})}}}
 const CHS=window.__CHEST||null;let CHIMG=null;if(CHS){CHIMG=new Image();CHIMG.src=CHS.img}
 function drawChest(c){const x=c.x-G.cam,y=sy(c.z,0),s=sc(c.z);if(x<-80||x>W+80)return;shadow(x,c.z,22,0);
- if(CHIMG&&CHIMG.complete&&CHIMG.naturalWidth){const t=c.open?Math.min(1,c.t/12):0;const w=CHS.w*s*.62,h=CHS.h*s*.62;
+ if(CHIMG&&CHIMG.complete&&CHIMG.naturalWidth){const t=c.open?Math.min(1,c.t/12):0;const w=CHS.w*s*.25,h=CHS.h*s*.25;
   if(!c.open){const g=.5+.5*Math.sin(G.tick*.08);ctx.save();ctx.globalAlpha=.18+.14*g;circ(x,y-h*.35,w*.62,'#ffd36b');ctx.restore()}
   else{ctx.save();ctx.globalAlpha=.55*(1-Math.min(1,c.t/160));const gr=ctx.createRadialGradient(x,y-h*.45,4,x,y-h*.45,w*.9);gr.addColorStop(0,'rgba(255,236,160,.9)');gr.addColorStop(1,'rgba(255,200,80,0)');ctx.fillStyle=gr;ctx.fillRect(x-w,y-h*1.6,w*2,h*2);ctx.restore()
    for(let k=0;k<5;k++){const a=(G.tick*.03+k*1.26)%6.28,rr2=w*.45;ctx.globalAlpha=.5;circ(x+Math.cos(a)*rr2,y-h*.5+Math.sin(a*2)*6-((G.tick+k*13)%40)*.6,2.2,'#ffe9a8');ctx.globalAlpha=1}}
