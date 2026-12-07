@@ -17,7 +17,11 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.5.0
+## What's new in v0.6.0
+- New Belt equipment slot, below the armor in the status window. Belts come in Normal, Rare and Unique for each class, with Higgsfield icons (84 items in total now).
+- Potion capacity: 1 of each potion without a belt, 2 of each with a belt. The status window shows "Potions each", and the item comparison shows the change.
+
+## v0.5.0
 - Status window (S) rebuilt in a classic ARPG layout:
   - Left panel: Attributes (Strength, Dex, Life, Energy, with + buttons) and combat numbers (Damage %, Hit chance, Dodge, Defense, Max HP, Max MP, Speed).
   - Middle panel: the character, with equipment slots around the body (helmet at the top, necklace beside it, armor on the chest, gloves and rings at the sides, boots at the feet).
