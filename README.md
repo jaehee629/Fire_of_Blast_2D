@@ -5,6 +5,8 @@
 A belt-scroll 2D action game in a single HTML file: open `index.html` in a browser, or play it on GitHub Pages if Pages is enabled.
 
 ## Controls
+- Right-click: move to the clicked spot (hold to follow the cursor)
+- Left-click: attack toward the cursor (3 clicks for the combo, also in the air)
 - Arrow keys: move
 - F: attack (press 3 times for the combo)
 - Space: jump (press F in the air for the jump attack)
@@ -18,7 +20,16 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.8
+## What's new in v0.8.9
+- Mouse controls:
+  - Right-click moves the hero to the clicked spot, walking around obstacles using the collision grid. Hold the button to keep following the cursor; a small marker shows the destination.
+  - Left-click attacks toward the cursor. Three clicks make the combo, and it works in the air for the jump attack.
+  - Arrow keys and all key bindings still work, and pressing a move key cancels the mouse destination.
+  - Clicks on the status window, key settings and menus never move or attack, and the browser context menu is disabled on the game canvas.
+  - The tutorial, key-settings subtitle and help text are updated.
+- Jump fix: the hero no longer grows while jumping; only the height above the shadow changes.
+
+## v0.8.8
 - Villagers are smaller (adults about 0.8×, children about 0.6× and elders about 0.75× of their old size), so they no longer tower over the hero.
 - Natural flee animation: each of the 10 villagers has a dedicated running pose (new art, about 7.5 credits) with stride bob, lean, squash and dust.
 

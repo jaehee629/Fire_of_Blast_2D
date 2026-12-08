@@ -36,6 +36,8 @@ ul{margin:0;padding-left:1.1em}li{margin-bottom:6px}li b{color:var(--ink)}
 <section><h2>Controls</h2>
 <dl class="keys">
 <dt><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Move along the road and into the foreground or background</dd>
+<dt><kbd>Right click</kbd></dt><dd>Move to the clicked spot; hold the button to keep following the cursor. The hero walks around obstacles</dd>
+<dt><kbd>Left click</kbd></dt><dd>Attack toward the cursor; click three times for the combo (also works in the air for a jump attack)</dd>
 <dt><kbd>F</kbd></dt><dd>Attack. Press three times for the combo; the third hit stops time for a beat</dd>
 <dt><kbd>Space</kbd></dt><dd>Jump. Press F in the air for a jump attack</dd>
 <dt><kbd>G</kbd></dt><dd>Dodge / slide: press as an enemy attacks to slip through it (brief invulnerability, 10 s cooldown)</dd>
@@ -102,7 +104,7 @@ const MAP={};function rebuildMap(){for(const k in MAP)delete MAP[k];for(const a 
 function saveKeys(){try{localStorage.setItem('fob_keys',JSON.stringify(BIND))}catch(e){}}
 function kn(a){const c=BIND[a]||'';return c.replace(/^Key/,'').replace(/^Digit/,'').replace('ArrowLeft','←').replace('ArrowRight','→').replace('ArrowUp','↑').replace('ArrowDown','↓').replace('Escape','Esc').replace('Backspace','⌫')}
 function keysStep(){if(G.kwait)return;if(P.u){G.kc=(G.kc+ACTS.length-1)%ACTS.length;SFX.sel()}if(P.d){G.kc=(G.kc+1)%ACTS.length;SFX.sel()}if(P.ok||P.a){G.kwait=ACTS[G.kc][0];SFX.sel()}if(P.p||P.keys){G.mode='select';SFX.sel()}}
-function drawKeys(){ctx.fillStyle='#140d0f';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='30px '+FT1;ctx.fillText('Key settings',W/2,50);ctx.font='12px '+FT2;ctx.fillStyle='#bfae9f';ctx.fillText('↑ ↓ choose  ·  Enter then press a new key  ·  click a row works too  ·  Esc back  ·  Reset: click Reset',W/2,74);
+function drawKeys(){ctx.fillStyle='#140d0f';ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='30px '+FT1;ctx.fillText('Key settings',W/2,50);ctx.font='12px '+FT2;ctx.fillStyle='#bfae9f';ctx.fillText('↑ ↓ choose  ·  Enter then press a new key  ·  click a row works too  ·  Esc back  ·  Reset: click Reset  ·  Mouse: right-click moves, left-click attacks',W/2,74);
  ACTS.forEach(([a,n],i)=>{const col=i<11?0:1,row=i%11,x=60+col*440,y=90+row*36,on=G.kc===i;rr(x,y,400,32,8,on?'#3a2026':'#21141a');if(on){ctx.strokeStyle='#ff6a3d';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,400,32,8);ctx.stroke()}
   ctx.textAlign='left';ctx.fillStyle='#e8dccf';ctx.font='14px '+FT2;ctx.fillText(n,x+14,y+21);ctx.textAlign='right';ctx.fillStyle=G.kwait===a?'#ffd36b':'#fff';ctx.font='15px '+FT1;ctx.fillText(G.kwait===a?'press a key…':kn(a),x+386,y+22)});
  rr(W-150,H-46,136,32,10,'#21141a');ctx.textAlign='center';ctx.font='13px '+FT1;ctx.fillStyle='#e8dccf';ctx.fillText('Reset to default',W-82,H-25)}
@@ -112,7 +114,12 @@ addEventListener('keydown',e=>{if(G.kwait){e.preventDefault();if(e.code!=='Escap
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();G.mx=(e.clientX-r.left)/r.width*W;G.my=(e.clientY-r.top)/r.height*H});
-cv.addEventListener('pointerdown',e=>{cv.focus();au();const r=cv.getBoundingClientRect();click((e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H)});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+function inPlay(){return G.mode==='play'&&!G.sheet&&!G.paused&&!G.kwait}
+function mouseMove(x,y,hold){G.mt={x:cl(x+G.cam,4,MW-4),z:cl(y+G.camy,4,FD-4)};G.mtF=null;G.mts=0;G.mtl=null;G.mtk=G.tick;if(hold)G.rmb=1}
+function mouseAtk(x,y){B.a=9;G.adir=sgn(x+G.cam-pl.x)||pl.dir;G.mt=null;G.mtF=null}
+cv.addEventListener('pointerdown',e=>{cv.focus();au();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;G.mx=x;G.my=y;if(e.button===2){if(inPlay())mouseMove(x,y,1);return}if(e.button!==0)return;if(inPlay())mouseAtk(x,y);else click(x,y)});
+cv.addEventListener('pointerup',e=>{if(e.button===2)G.rmb=0});cv.addEventListener('pointercancel',()=>{G.rmb=0});addEventListener('blur',()=>{G.rmb=0});
 
 /* ---------- sound ---------- */
 let AC=null;
@@ -300,9 +307,11 @@ function killBoss(e){e.hp=0;e.st='dead';e.tm=260;gainXP(FT.B.xp);dropLoot(e);G.h
  for(const f of foes)if(f!==e&&f.st!=='dead'){f.hp=0;f.st='air';f.vh=6;f.vx=sgn(f.x-e.x)*3}G.winT=210;G.pend=[]}
 
 /* ---------- player ---------- */
-function startAtk(p,i,mx){p.st='atk';p.ci=i;p.t=0;p.q=0;p.hs=new Set();if(mx)p.dir=mx}
+function startAtk(p,i,mx){p.st='atk';p.ci=i;p.t=0;p.q=0;p.hs=new Set();if(G.adir){p.dir=G.adir;G.adir=0}else if(mx)p.dir=sgn(mx)}
 function upPl(){const p=pl,d=p.d;p.an++;if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp=Math.min(mmp(p),p.mp+d.reg);if(p.dcd>0)p.dcd--;for(const k in p.cds)if(p.cds[k]>0)p.cds[k]--;
- const mx=(K.r?1:0)-(K.l?1:0),mz=(K.d?1:0)-(K.u?1:0);
+ let mx=(K.r?1:0)-(K.l?1:0),mz=(K.d?1:0)-(K.u?1:0);
+ if(mx||mz){if(G.mt){G.mt=null;G.mtF=null}}else{if(G.rmb&&G.mx!=null&&G.tick%3===0){const nx=cl(G.mx+G.cam,4,MW-4),nz=cl(G.my+G.camy,4,FD-4);if(!G.mt||abs(G.mt.x-nx)>6||abs(G.mt.z-nz)>6){G.mt={x:nx,z:nz};G.mtF=null;G.mts=0}}
+  if(G.mt){const t=G.mt,dx=t.x-p.x,dz=t.z-p.z,D=Math.hypot(dx,dz);if(D<4){G.mt=null;G.mtF=null}else{let vx=dx,vz=dz;if(!clearLine(p.x,p.z,t.x,t.z)){if(!G.mtF){const q=freeNear(t.x,t.z);G.mtF=flowCalc(q[0],q[1])||0}const f=G.mtF?flowDir(p,G.mtF):null;if(f){vx=f[0];vz=f[1]}}const L=Math.hypot(vx,vz)||1;mx=vx/L;mz=vz/L;if(D<10){mx*=D/10;mz*=D/10}}}}
  if(p.h>0||p.vh>0){p.jt=(p.jt||0)+1;p.h+=p.vh;p.vh-=.55;if(p.h<=0){p.h=0;p.vh=0;if(p.st==='jump'||p.st==='jatk'){if(p.st==='jatk'){G.shk=Math.max(G.shk||0,4);sparks(p.x,p.z,4,8,'#cfc0b0',4)}p.st='land';p.t=0;dust(p.x,p.z)}}}
  if(p.st==='dead'){p.t++;p.x+=p.vx;p.vx*=.9;if(p.t>100)G.mode='over';return}
  if(p.st==='down'){p.x+=p.vx;p.vx*=.85;if(--p.t<=0){p.st='idle';p.inv=45}return}
@@ -338,15 +347,16 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp
     melee(p,{x0:-70,x1:50,dmg:skDmg(p,'q',p.t>22?20:8)/strM(p),kb:p.t>22?8:1,up:p.t>22?9:0,heavy:p.t>22?1:0})}if(p.t>=34)p.st='idle'}
   return}
  const air=p.h>0,sp=(d.spd+eqB(p,'spd'))*(air?.9:1);
- if(mx&&walk(p.x+mx*sp,p.z))p.x+=mx*sp;if(mz&&walk(p.x,p.z+mz*sp*.85))p.z+=mz*sp*.85;if(mx)p.dir=mx;
+ if(mx&&walk(p.x+mx*sp,p.z))p.x+=mx*sp;if(mz&&walk(p.x,p.z+mz*sp*.85))p.z+=mz*sp*.85;if(abs(mx)>.25)p.dir=sgn(mx);
+ if(G.mt){if(G.mtl&&abs(G.mtl[0]-p.x)+abs(G.mtl[1]-p.z)<.2){if(++G.mts>24){G.mt=null;G.mtF=null}}else G.mts=0;G.mtl=[p.x,p.z]}
  if(p.st==='jatk'){p.t++;if(p.t>=4&&p.t<=16)melee(p,JK);if(p.t%3===0&&p.t<=16)fx.push({k:'g',x:p.x,z:p.z,h:p.h,dir:p.dir,life:8,col:'#ffe9a8'})}
  if(!air){
   if(B.j>0){B.j=0;p.st='jump';p.jt=0;p.vh=10.5;p.h=.1;SFX.jump();return}
   for(const k of ['q','w','e','rr']){if(B[k]>0){B[k]=0;const kk=k==='rr'?'r':k;if(!skLv(p,kk)||!skOf(p,kk))continue;if(p.cds[kk]>0)continue;const c=skCost(p,kk);if(p.mp>=c){p.mp-=c;p.st='skill';p.sk=kk;p.t=0;p.hs=new Set();p.cds[kk]=kk==='r'?600:kk==='q'?0:90;SFX.skill();return}G.nomp=40}}
-  if(B.g>0){B.g=0;if(p.dcd<=0){p.st='dodge';p.t=0;p.inv=Math.max(p.inv,22);p.dcd=DCD;if(mx)p.dir=mx;dust(p.x,p.z);SFX.swing();return}}
+  if(B.g>0){B.g=0;if(p.dcd<=0){p.st='dodge';p.t=0;p.inv=Math.max(p.inv,22);p.dcd=DCD;if(mx)p.dir=sgn(mx);G.mt=null;dust(p.x,p.z);SFX.swing();return}}
   if(B.a>0){B.a=0;startAtk(p,0,mx);return}
   p.st=(mx||mz)?'walk':'idle';
- }else if(B.a>0&&p.st==='jump'){B.a=0;p.st='jatk';p.t=0;p.hs=new Set();SFX.swing()}
+ }else if(B.a>0&&p.st==='jump'){B.a=0;p.st='jatk';p.t=0;p.hs=new Set();if(G.adir){p.dir=G.adir;G.adir=0}SFX.swing()}
 }
 
 /* ---------- enemies ---------- */
@@ -585,7 +595,7 @@ function heroAnim(p){const d=p.d,set=SPR[d.id],A=set.anims,o={};let a,prog=0;
 function drawHero2(p){const set=SPR[p.d.id],x=p.x-G.cam,y=sy(p.z,p.h),s=sc(p.z)/1.22;
  if(!set||!set.anims.idle){drawHero(p.d,x,y,sc(p.z),heroPose(p));return}
  const [a,prog,o]=heroAnim(p);
- drawFrame(set,a,prog,x,y,s*(1+p.h/520),p.dir,o)}
+ drawFrame(set,a,prog,x,y,s,p.dir,o)}
 function portrait(d){const set=SPR[d.id];ctx.save();ctx.beginPath();ctx.arc(48,49,25,0,PI*2);ctx.clip();circ(48,49,25,d.body);
  if(set&&set.anims.idle){const a=set.anims.idle,f=a.f[0],k=58/a.h;if(f.sx!=null)ctx.drawImage(f.bm,f.sx,f.sy,f.w,f.h,48-(a.cx-f.x)*k,20+(f.y-(a.gy-a.h))*k,f.w*k,f.h*k);else ctx.drawImage(f.bm,48-(a.cx-f.x)*k,20+(f.y-(a.gy-a.h))*k,f.w*k,f.h*k)}
  else drawHero(d,48,92,.62,{dir:1,walk:0,mv:0,aa:d.rest,ext:0,kick:0});ctx.restore()}
@@ -640,6 +650,7 @@ function render(){ctx.save();ctx.clearRect(0,0,W,H);
  if(G.shk>0)ctx.translate((R()-.5)*G.shk*2,(R()-.5)*G.shk*2);
  ctx.fillStyle='#000';ctx.fillRect(-30,-30,W+60,H+60);
  drawBG2(S,cam);
+ if(G.mt&&G.mode==='play'){const x=G.mt.x-cam,y=sy(G.mt.z),a=G.tick-(G.mtk||0),k=1+Math.sin(a*.35)*.15;ctx.strokeStyle='rgba(255,236,160,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,11*k,5.5*k,0,0,PI*2);ctx.stroke();ctx.fillStyle='rgba(255,236,160,.55)';ctx.beginPath();ctx.ellipse(x,y,3,1.5,0,0,PI*2);ctx.fill()}
  // telegraphs
  for(const e of foes){if(e.st==='leap'){const a=.25+.2*Math.sin(G.tick*.5),s=sc(e.tz);ctx.fillStyle=`rgba(255,80,40,${a})`;ctx.strokeStyle='rgba(255,140,80,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.tx-cam,sy(e.tz),100*s,30*s,0,0,PI*2);ctx.fill();ctx.stroke()}
   if(e.st==='wcast'){ctx.fillStyle=`rgba(255,110,40,${.18+.14*Math.sin(G.tick*.6)})`;for(const i of e.lanes){const z=8+i*32;ctx.fillRect(0,sy(z)-9,W,18)}}}
@@ -796,8 +807,8 @@ function drawTalk(){const c=G.civ;rr(W/2-300,H-156,600,96,14,'rgba(18,10,12,.92)
 
 /* ---------- tutorial ---------- */
 const TUT=[
- {t:()=>'Move with '+kn('l')+' '+kn('r')+' '+kn('u')+' '+kn('d')+'. You can walk in every direction.',ok:()=>G.tut.mv>=160},
- {t:()=>'Press '+kn('a')+' to attack. Three presses in a row make a combo.',ok:()=>G.tut.atk>=3},
+ {t:()=>'Move with '+kn('l')+' '+kn('r')+' '+kn('u')+' '+kn('d')+' or right-click where you want to go. You can walk in every direction.',ok:()=>G.tut.mv>=160},
+ {t:()=>'Press '+kn('a')+' or left-click to attack toward the cursor. Three in a row make a combo.',ok:()=>G.tut.atk>=3},
  {t:()=>'Press '+kn('g')+' to dodge (slide). Time it as an enemy strikes. 10 s cooldown. '+kn('j')+' jumps.',ok:()=>G.tut.dg>=1},
  {t:()=>'Press '+kn('q')+' for your class skill. It costs MP.',ok:()=>G.tut.sk>=1},
  {t:()=>'Press '+kn('st')+' to open the status window: stats, equipment, bag. '+kn('tab')+' shows the skill tree. '+kn('p1')+'-'+kn('p4')+' drink potions.',ok:()=>G.tut.st>=1},
@@ -835,7 +846,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)FLIP=-FLIP});
 let last=performance.now(),acc=0;
 function frame(ts){requestAnimationFrame(frame);acc+=Math.min(100,ts-last);last=ts;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;step();n++;for(const k in P)delete P[k]}render()}
 requestAnimationFrame(frame);
-window.__G={DOOR,HALL,enterHall,leaveHall,get shots(){return shots},MAPS,walk,flowDir,clearLine,get FLOW(){return FLOW},freeNear,rndFree,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
+window.__G={DOOR,HALL,enterHall,leaveHall,get shots(){return shots},MAPS,walk,flowDir,clearLine,mouseMove,mouseAtk,inPlay,get FLOW(){return FLOW},freeNear,rndFree,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
 }
 </script>
 </body>
