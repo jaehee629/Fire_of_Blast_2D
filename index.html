@@ -36,7 +36,8 @@ ul{margin:0;padding-left:1.1em}li{margin-bottom:6px}li b{color:var(--ink)}
 <section><h2>Controls</h2>
 <dl class="keys">
 <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Walk left and right. The stage scrolls to the right; monsters come from the front, from above and out of the water, never from behind</dd>
-<dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Climb up and down ladders. Hold ↑ while attacking to strike upward</dd>
+<dt><kbd>←←</kbd> / <kbd>→→</kbd></dt><dd>Tap twice quickly to dash: a short burst forward with afterimages that also carries you over water (once per jump while in the air, short cooldown)</dd>
+<dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Climb up and down ladders. Hold ↑ while attacking to strike upward. Hold ↓ on the ground to crouch: stingers fly over your head. ↓ + Space drops down through a wooden plank</dd>
 <dt><kbd>F</kbd></dt><dd>Attack the way you face. Press three times for the combo; the third hit stops time for a beat</dd>
 <dt><kbd>Space</kbd></dt><dd>Jump over water gaps and low blocks, or up onto ledges. Press F in the air for a jump attack. Falling in water costs a little HP and puts you back on the bank</dd>
 <dt><kbd>G</kbd></dt><dd>Dodge / slide: press as an enemy attacks to slip through it (brief invulnerability, 10 s cooldown)</dd>
@@ -114,10 +115,10 @@ function mkLevel(i){const S=ST[i],rnd=srand(i*7919+97),len=S.len,sol=[],lad=[],c
 const FT1="'Russo One',system-ui,sans-serif",FT2="Outfit,system-ui,sans-serif";
 
 /* ---------- input ---------- */
-const K={},P={},B={a:0,j:0,g:0,q:0,w:0,e:0,rr:0};const BK=['a','j','g','q','w','e','rr'];
+const K={},P={},B={a:0,j:0,g:0,q:0,w:0,e:0,rr:0,dash:0,dashT:0};const BK=['a','j','g','q','w','e','rr'];
 
 /* ---------- key bindings ---------- */
-const ACTS=[['l','Move left'],['r','Move right'],['u','Climb up / aim up'],['d','Climb down'],['a','Attack'],['j','Jump'],['g','Dodge / slide'],['q','Skill Q'],['w','Skill W'],['e','Skill E'],['rr','Skill R'],['p1','Potion 1'],['p2','Potion 2'],['p3','Potion 3'],['p4','Potion 4'],['st','Status window'],['ok','Confirm / Talk'],['p','Pause'],['keys','Key settings'],['skip','Skip tutorial'],['tab','Status / Skills tab']];
+const ACTS=[['l','Move left'],['r','Move right'],['u','Climb up / aim up'],['d','Crouch / climb down'],['a','Attack'],['j','Jump'],['g','Dodge / slide'],['q','Skill Q'],['w','Skill W'],['e','Skill E'],['rr','Skill R'],['p1','Potion 1'],['p2','Potion 2'],['p3','Potion 3'],['p4','Potion 4'],['st','Status window'],['ok','Confirm / Talk'],['p','Pause'],['keys','Key settings'],['skip','Skip tutorial'],['tab','Status / Skills tab']];
 const DEF_BIND={l:'ArrowLeft',r:'ArrowRight',u:'ArrowUp',d:'ArrowDown',a:'KeyF',j:'Space',g:'KeyG',q:'KeyQ',w:'KeyW',e:'KeyE',rr:'KeyR',p1:'Digit1',p2:'Digit2',p3:'Digit3',p4:'Digit4',st:'KeyS',ok:'Enter',p:'Escape',keys:'KeyK',skip:'Backspace',tab:'Tab'};
 let BIND=Object.assign({},DEF_BIND);try{Object.assign(BIND,JSON.parse(localStorage.getItem('fob_keys')||'{}'))}catch(e){}
 if(BIND.g==='Space'||!BIND.j){BIND.j='Space';BIND.g='KeyG'} /* v0.8.2: Space is jump again, G dodges */
@@ -131,7 +132,7 @@ function drawKeys(){ctx.fillStyle='#140d0f';ctx.fillRect(0,0,W,H);ctx.textAlign=
  rr(W-150,H-46,136,32,10,'#21141a');ctx.textAlign='center';ctx.font='13px '+FT1;ctx.fillStyle='#e8dccf';ctx.fillText('Reset to default',W-82,H-25)}
 function keysClick(x,y){if(x>W-150&&y>H-46){BIND=Object.assign({},DEF_BIND);rebuildMap();saveKeys();SFX.sel();return}ACTS.forEach(([a,n],i)=>{const col=i<11?0:1,row=i%11,xx=60+col*440,yy=90+row*36;if(x>xx&&x<xx+400&&y>yy&&y<yy+32){G.kc=i;G.kwait=a;SFX.sel()}})}
 ;
-addEventListener('keydown',e=>{if(G.kwait){e.preventDefault();if(e.code!=='Escape'){BIND[G.kwait]=e.code;rebuildMap();saveKeys()}G.kwait=null;SFX.sel();return}const k=MAP[e.code];if(!k)return;e.preventDefault();if(!e.repeat)P[k]=1;K[k]=1;au()});
+addEventListener('keydown',e=>{if(G.kwait){e.preventDefault();if(e.code!=='Escape'){BIND[G.kwait]=e.code;rebuildMap();saveKeys()}G.kwait=null;SFX.sel();return}const k=MAP[e.code];if(!k)return;e.preventDefault();if(!e.repeat){P[k]=1;if(k==='l'||k==='r'){/* double tap = dash */if(G.dtk===k&&G.tick-(G.dtt||0)<16){B.dash=k==='r'?1:-1;B.dashT=G.tick}G.dtk=k;G.dtt=G.tick}}K[k]=1;au()});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();G.mx=(e.clientX-r.left)/r.width*W;G.my=(e.clientY-r.top)/r.height*H;G.mmt=G.tick});
@@ -435,7 +436,7 @@ function killBoss(e){e.hp=0;e.st='dead';e.tm=260;gainXP(FT.B.xp);dropLoot(e);G.h
 
 /* ---------- player ---------- */
 function startAtk(p,i,mx){p.st='atk';p.ci=i;p.t=0;p.q=0;p.hs=new Set();setAim(p,mx)}
-function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,30,p.form.col,120);sparks(p.x,p.z,40,16,p.form.col,5);p.form=null;p.ci=0}if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp=Math.min(mmp(p),p.mp+d.reg);if(p.dcd>0)p.dcd--;for(const k in p.cds)if(p.cds[k]>0)p.cds[k]--;
+function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,30,p.form.col,120);sparks(p.x,p.z,40,16,p.form.col,5);p.form=null;p.ci=0}if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp=Math.min(mmp(p),p.mp+d.reg);if(p.dcd>0)p.dcd--;if(p.dsh>0)p.dsh--;for(const k in p.cds)if(p.cds[k]>0)p.cds[k]--;
  let mx=(K.r?1:0)-(K.l?1:0),mz=(K.d?1:0)-(K.u?1:0);
  /* ladders: Up grabs a ladder above you, Down grabs one below (also from the platform at its top) */
  if(p.st==='climb'){const L=p.lad;if(!L||abs(p.x-L.x)>22){p.st='idle';p.lad=null}else{p.x+=(L.x-p.x)*.3;const dy=(K.u?1:0)-(K.d?1:0);p.h=cl(p.h+dy*2.6,L.y0,L.y1);p.vh=0;p.gnd=0;if(dy)p.an++;
@@ -443,7 +444,7 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,3
    if(dy>0&&p.h>=L.y1){p.h=L.y1;p.st='idle';p.gnd=1;p.lad=null}else if(dy<0&&p.h<=L.y0){p.st='idle';p.lad=null}return}}
  if(mz&&(p.st==='idle'||p.st==='walk'||p.st==='jump'||p.st==='land')){const L=ladderAt(p.x,p.h);if(L&&((mz<0&&p.h<L.y1-2)||(mz>0&&p.h>L.y0+2))){p.st='climb';p.lad=L;p.vh=0;p.ci=0;return}}
  /* gravity, landing, coyote time, water */
- {const was=p.gnd;const land=phys(p);if(land){if(p.st==='jump'||p.st==='jatk'){if(p.st==='jatk'){G.shk=Math.max(G.shk||0,4);sparks(p.x,p.z,p.h+4,8,'#cfc0b0',4)}p.st='land';p.t=0;dust(p.x,p.z,p.h)}p.jt=0}
+ {const was=p.gnd;const land=p.st==='dash'?0:phys(p);if(land){p.ad=0;if(p.st==='jump'||p.st==='jatk'){if(p.st==='jatk'){G.shk=Math.max(G.shk||0,4);sparks(p.x,p.z,p.h+4,8,'#cfc0b0',4)}p.st='land';p.t=0;dust(p.x,p.z,p.h)}p.jt=0}
   if(p.gnd){p.cy=6;if(groundAt(p.x-14,p.h,1)>PIT&&groundAt(p.x+14,p.h,1)>PIT)G.safe=[p.x,p.h]}else{p.jt=(p.jt||0)+1;if(p.cy>0)p.cy--;if(was&&p.st!=='jump'&&p.st!=='jatk'&&p.st!=='dodge'&&p.vh<=0&&p.st!=='hurt'&&p.st!=='down'&&p.st!=='dead'){p.st=p.st==='atk'||p.st==='skill'?p.st:'jump';if(p.st==='jump')p.t=0}}
   if(p.h<-70&&p.st!=='dead'){splashFx(p.x,-40);SFX.hurt();G.red=22;G.shk=Math.max(G.shk,6);p.hp-=Math.round(mhp(p)*.12);txt(p.x,p.z,40,'Splash!',0,'#9fd8ff');if(p.hp<=0){p.hp=0;p.st='dead';p.t=0;p.vh=0;p.h=-40;return}const sx=G.safe?G.safe[0]:120,sh=G.safe?G.safe[1]:0;p.x=sx-p.dir*10;p.h=sh+2;p.vh=0;p.inv=70;p.st='idle';p.gnd=1;p.ci=0;return}}
  if(p.st==='dead'){p.t++;if(walkH(p.x+p.vx,p.h))p.x+=p.vx;p.vx*=.9;if(p.t>100)G.mode='over';return}
@@ -459,6 +460,11 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,3
   if(p.t>m.s&&p.t<=m.s+m.a&&m.x1){if(p.form){const f=p.form,mm=Object.assign({},m,{dmg:m.dmg*f.mul});if(f.dash&&p.t===m.s+1){for(let i=0;i<f.dash;i++)if(walkH(p.x+p.dir*4,p.h))p.x+=p.dir*4}melee(p,mm)}else melee(p,m)}
   if(p.t>=m.s+m.a+(p.q?3:m.r)){if(p.q)startAtk(p,p.ci+1,mx);else{p.st='idle';p.ci=0}}
   return}
+ if(p.st==='dash'){p.t++;const sp=p.t<10?12:p.t<14?7:3,nx=p.x+p.dir*sp;if(walkH(nx,p.h))p.x=nx;else p.t=Math.max(p.t,14);p.vh=0;
+  if(p.t%2===0&&p.t<=12)fx.push({k:'gs',x:p.x,z:p.z,h:p.h,life:12,snap:Object.assign({},p,{st:'dash',ga:1})});
+  if(p.t<12)fx.push({k:'p',ln:1,x:p.x-p.dir*(10+R()*30),z:p.z,h:p.h+14+R()*60,vx:-p.dir*(7+R()*5),vh:0,life:7,col:'rgba(255,255,255,.75)',sz:2});
+  if(p.gnd&&p.t%3===0)dust(p.x-p.dir*18,p.z,p.h);
+  if(p.t>=16){const g=groundAt(p.x,p.h,1);if(g>PIT&&abs(g-p.h)<2){p.h=g;p.gnd=1;p.st=mx?'walk':'idle'}else{p.gnd=0;p.st='jump';p.vh=0;p.jt=0}p.t=0}return}
  if(p.st==='dodge'){p.t++;{const nx=p.x+p.dir*(p.t<12?8:3);if(walkH(nx,p.h)&&groundAt(nx,p.h,1)>PIT)p.x=nx}if(p.t%3===0)fx.push({k:'g',x:p.x,z:p.z,h:p.h,dir:p.dir,life:10,col:'#e8dccf'});if(p.t>=18)p.st='idle';return}
  if(p.st==='skill'&&p.sk){const S2=skOf(p,p.sk);if(S2&&S2.fn){p.t++;S2.fn(p,p.t,1+.2*(skLv(p,p.sk)-1),S2);if(p.t>=S2.T){p.st='idle';p.sk=null;p.spin=0;p.ww=0}return}}
  if(p.st==='skill'&&p.sk&&p.sk!=='q'){p.t++;const k=p.sk,S2=skOf(p,k),mul=(1+.2*(skLv(p,k)-1)),t=p.t;
@@ -481,14 +487,18 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,3
     melee(p,{x0:-70,x1:50,dmg:skDmg(p,'q',p.t>22?20:8)/strM(p),kb:p.t>22?8:1,up:p.t>22?9:0,heavy:p.t>22?1:0})}if(p.t>=34)p.st='idle'}
   return}
  const air=!p.gnd,sp=(d.spd+eqB(p,'spd'))*(p.form?p.form.spd:1);
- if(mx){const nx=p.x+mx*sp;if(walkH(nx,p.h))p.x=nx;else{const s2=wallAt(nx,p.h);if(s2)p.x=mx>0?Math.min(p.x,s2.x0-1):Math.max(p.x,s2.x1+1)}p.dir=mx}
+ const crouch=K.d&&!air&&!ladderAt(p.x,p.h);
+ if(mx){const nx=p.x+mx*(crouch?0:sp);if(walkH(nx,p.h))p.x=nx;else{const s2=wallAt(nx,p.h);if(s2)p.x=mx>0?Math.min(p.x,s2.x0-1):Math.max(p.x,s2.x1+1)}p.dir=mx}
  if(p.st==='jatk'){p.t++;if(p.t>=4&&p.t<=16)melee(p,JK);if(p.t%3===0&&p.t<=16)fx.push({k:'g',x:p.x,z:p.z,h:p.h,dir:p.dir,life:8,col:'#ffe9a8'})}
+ if(B.dash&&G.tick-B.dashT<8){const dd=B.dash;B.dash=0;if(!(p.dsh>0)&&!(air&&p.ad)){p.st='dash';p.t=0;p.dir=dd;p.vh=0;p.dsh=34;if(air)p.ad=1;p.inv=Math.max(p.inv,6);dust(p.x,p.z,p.h);SFX.swing();if(G.tut)G.tut.dash=(G.tut.dash||0)+1;return}}
  if(!air||p.cy>0){
+  if(crouch&&B.j>0){const g=groundAt(p.x,p.h,1),pf=SOL.find(q=>q.thin&&q.top===g&&p.x>=q.x0-4&&p.x<=q.x1+4);if(pf){B.j=0;p.h=g-3;p.vh=-1;p.gnd=0;p.cy=0;p.st='jump';p.t=0;p.jt=0;return}}
   if(B.j>0){B.j=0;p.st='jump';p.jt=0;p.vh=11;p.gnd=0;p.cy=0;SFX.jump();return}
   for(const k of ['q','w','e','rr']){if(B[k]>0){B[k]=0;const kk=k==='rr'?'r':k;if(!skLv(p,kk)||!skOf(p,kk))continue;if(p.cds[kk]>0)continue;const c=skCost(p,kk);if(p.mp>=c){p.mp-=c;p.st='skill';p.sk=kk;p.t=0;p.hs=new Set();setAim(p,mx);p.spin=0;p.ww=0;p.cds[kk]=kk==='r'?600:kk==='q'?0:90;SFX.skill();return}G.nomp=40}}
   if(B.g>0){B.g=0;if(p.dcd<=0&&!air){p.st='dodge';p.t=0;p.inv=Math.max(p.inv,22);p.dcd=DCD;if(mx)p.dir=sgn(mx);dust(p.x,p.z,p.h);SFX.swing();return}}
   if(B.a>0){B.a=0;startAtk(p,0,mx);return}
-  if(!air)p.st=mx?'walk':'idle';
+  if(crouch){p.st='crouch';p.cr=(p.cr||0)+1;return}
+  if(!air){p.st=mx?'walk':'idle';p.cr=0}
  }else if(B.a>0&&p.st==='jump'){B.a=0;p.st='jatk';p.t=0;p.hs=new Set();setAim(p,mx);SFX.swing()}
 }
 
@@ -575,7 +585,7 @@ function step(){G.tick++;if(G.mode==='load')return;
    for(const e of foes){if(!hittable(e)||s.hs.has(e))continue;
     if(abs(e.x-s.x)<e.w+14&&s.h>e.h-12&&s.h<e.h+hitH(e)+12){s.hs.add(e);hurtFoe(e,s.dmg,sgn(s.vx),s.kb,s.up,s.heavy);if(s.k==='bolt'&&!s.pierce){s.life=0;sparks(s.x,s.z,s.h,8,'#9ff4ff',4);break}}}}
   else if(civT()&&G.civ.hit<=0&&abs(G.civ.x-s.x)<22&&s.h>G.civ.h-6&&s.h<G.civ.h+80){civHurt(G.civ);s.life=0}
-  else if(abs(pl.x-s.x)<22&&s.h>pl.h-6&&s.h<pl.h+92){if(hurtPl(s.dmg,sgn(s.vx)||1,s.k==='fire',s.src))s.life=0}}
+  else if(abs(pl.x-s.x)<22&&s.h>pl.h-6&&s.h<pl.h+(pl.st==='crouch'?52:92)){if(hurtPl(s.dmg,sgn(s.vx)||1,s.k==='fire',s.src))s.life=0}}
  shots=shots.filter(s=>s.life>0&&s.x>G.cam-200&&s.x<G.cam+W+200);
  for(const f of fx){f.life--;if(f.k==='p'){f.x+=f.vx;f.h+=f.vh;f.vh-=.25;const g=groundAt(f.x,f.h+8,8);if(g>PIT&&f.h<g)f.h=g}else if(f.k==='r')f.r+=(f.max-f.r)*.25;else if(f.k==='t')f.h+=.8}
  fx=fx.filter(f=>f.life>0);
@@ -694,7 +704,7 @@ function pick(a,prog){const i=a.loop?((Math.floor(prog*a.n)%a.n)+a.n)%a.n:Math.m
 const loopProg=(a,t)=>(t*a.fps/60)/a.n;
 /* draw one frame with its feet at (x,y), facing dir, depth scale s */
 function drawFrame(set,a,prog,x,y,s,dir,o){const f=pick(a,prog);if(!f)return;const k=set.unit*s*(a.sc||1);o=o||{};
- ctx.save();ctx.translate(x,y);if(o.alpha!=null)ctx.globalAlpha=o.alpha;
+ ctx.save();ctx.translate(x,y);if(o.alpha!=null)ctx.globalAlpha=o.alpha;if(o.sq)ctx.scale(1+(1-o.sq)*.35,o.sq);
  if(o.lie){ctx.translate(-10*s,-4);ctx.rotate(-1.45*(dir*set.face*FLIP))}else if(o.rot)ctx.rotate(o.rot*(dir*set.face*FLIP));
  ctx.scale(dir*set.face*FLIP,1);if(o.white)ctx.filter='brightness(2.6) saturate(.4)';
  if(f.sx!=null)ctx.drawImage(f.bm,f.sx,f.sy,f.w,f.h,(f.x-a.cx)*k,(f.y-a.gy)*k,f.w*k,f.h*k);else ctx.drawImage(f.bm,(f.x-a.cx)*k,(f.y-a.gy)*k,f.w*k,f.h*k);ctx.restore()}
@@ -743,6 +753,8 @@ function heroAnim(p){const d=p.d,set=SPR[d.id],A=set.anims,o={};let a,prog=0;
   case 'land':{a=A.jump;const n=a?a.n:21;prog=((p.t<3?19:20)+.5)/n;break}
   case 'skill':{a=A.skill;if(p.ww&&A.atk1){a=A.atk1;prog=(a.hit||.55)+.04;o.rot=Math.sin(p.ww*.52)*.1;break}let S2=p.sk?skOf(p,p.sk):null;if(S2&&!S2.T)S2=null;if(p.spin)o.rot=Math.sin(p.spin*.8)*.2;const T=S2?S2.T:d.id==='war'?30:d.id==='sor'?36:d.id==='sum'?36:34,fire=S2?S2.F:d.id==='war'?12:d.id==='sor'?16:d.id==='sum'?14:4,h=a?a.hit||.4:.4;prog=p.t<=fire?(p.t/fire)*h:h+((p.t-fire)/(T-fire))*(1-h);break}
   case 'climb':a=A.walk||A.idle;prog=loopProg(a,p.an*.7);o.rot=-.12;break;
+  case 'dash':{a=A.jump||A.walk||A.idle;const n=a?a.n:21;prog=A.jump?7.5/n:loopProg(a,6);o.rot=.3;if(p.ga!=null)o.alpha=p.ga;break}
+  case 'crouch':a=A.idle;prog=loopProg(a,G.tick);o.sq=1-.34*Math.min(1,(p.cr||0)/5);break;
   case 'dodge':a=A.walk||A.idle;prog=loopProg(a,p.t*3);o.alpha=.55;o.rot=.18;break;
   case 'walk':a=A.walk;prog=loopProg(a||A.idle,p.an);break;
   case 'hurt':a=A.idle;o.rot=-.25;break;
@@ -812,7 +824,7 @@ function render(){ctx.save();ctx.clearRect(0,0,W,H);
  for(const e of foes){if(e.st==='leap'){const a=.25+.2*Math.sin(G.tick*.5),s=sc(e.tz);ctx.fillStyle=`rgba(255,80,40,${a})`;ctx.strokeStyle='rgba(255,140,80,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(e.tx-cam,sy(e.tz),100*s,30*s,0,0,PI*2);ctx.fill();ctx.stroke()}
   if(e.st==='wcast'){ctx.fillStyle=`rgba(255,110,40,${.18+.14*Math.sin(G.tick*.6)})`;for(const i of e.lanes){const z=8+i*32;ctx.fillRect(0,sy(z)-9,W,18)}}}
  // entities
- const list=[];for(const e of foes)list.push([e.z,0,e]);list.push([pl.z,1,pl]);if(G.civ)list.push([G.civ.z,4,G.civ]);for(const q of pets)list.push([q.z,6,q]);for(const c of G.chests||[])list.push([c.z,5,c]);for(const s of shots)list.push([s.z,2,s]);for(const f of fx)if(f.k==='g')list.push([f.z-.1,3,f]);
+ const list=[];for(const e of foes)list.push([e.z,0,e]);list.push([pl.z,1,pl]);if(G.civ)list.push([G.civ.z,4,G.civ]);for(const q of pets)list.push([q.z,6,q]);for(const c of G.chests||[])list.push([c.z,5,c]);for(const s of shots)list.push([s.z,2,s]);for(const f of fx)if(f.k==='g')list.push([f.z-.1,3,f]);else if(f.k==='gs')list.push([f.z-.1,7,f]);
  for(const e of foes)shadow(e.x-cam,e.z,e.boss?56:e.ty==='l'?16:20,e.h);shadow(pl.x-cam,pl.z,22*(pl.form?pl.form.sc:1),pl.h);for(const q of pets)shadow(q.x-cam,q.z,q.k==='golem'?20:12,q.h);if(G.civ&&G.civ.st!=='dead')shadow(G.civ.x-cam,G.civ.z,G.civ.k>=0?13*(VSC[G.civ.k]||1):18,G.civ.h);for(const c of G.chests||[])shadow(c.x-cam,c.z,22,c.h);
  for(const o of drops){const x=o.x-cam,y=sy(o.z,o.h+4+Math.sin(G.tick*.1)*3);if(o.life<120&&G.tick%8<4)continue;shadow(x,o.z,8,o.h);if(o.k==='it'){ctx.globalAlpha=.35;circ(x,y-14,18,RAR[o.it.r].c);ctx.globalAlpha=1;drawIcon(o.it,x-14,y-28,28);continue}rr(x-6,y-16,12,16,4,POT[o.i].c);rr(x-3,y-20,6,5,1,'#5a3a2a');circ(x-2,y-10,2,'rgba(255,255,255,.6)')}
  list.sort((a,b)=>(a[2].h||0)-(b[2].h||0)||a[1]-b[1]);
@@ -820,11 +832,12 @@ function render(){ctx.save();ctx.clearRect(0,0,W,H);
   if(k===0)drawFoe2(o);
   else if(k===1){if(!(o.inv>0&&o.st!=='skill'&&o.st!=='down'&&o.st!=='dead'&&G.tick%6<3))drawHero2(o)}
   else if(k===2)drawShot(o);else if(k===4)drawCiv(o);else if(k===5)drawChest(o);else if(k===6)drawPet(o);
+  else if(k===7){o.snap.ga=Math.min(.5,o.life/12*.5);ctx.save();ctx.filter='brightness(1.6) saturate(.6)';drawHero2(o.snap);ctx.restore()}
   else{ctx.globalAlpha=o.life/14*.5;const s=sc(o.z);rr(o.x-cam-14*s,sy(o.z,o.h)-80*s,28*s,80*s,12,o.col);ctx.globalAlpha=1}}
  drawExit(cam);
  // fx
  for(const f of fx){const x=f.x-cam,y=sy(f.z,f.h);
-  if(f.k==='p'){ctx.globalAlpha=Math.min(1,f.life/12);circ(x,y,f.sz,f.col)}
+  if(f.k==='p'){ctx.globalAlpha=Math.min(1,f.life/12);if(f.ln){ctx.strokeStyle=f.col;ctx.lineWidth=f.sz;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+f.vx*3,y);ctx.stroke()}else circ(x,y,f.sz,f.col)}
   else if(f.k==='r'){ctx.globalAlpha=f.life/18;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,f.r,f.r*.45,0,0,PI*2);ctx.stroke()}
   else if(f.k==='sl'){ctx.globalAlpha=Math.min(1,f.life/6);ctx.strokeStyle=f.col;ctx.lineWidth=f.w||5;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,f.r,f.a0,f.a1);ctx.stroke();ctx.lineCap='butt'}
   else if(f.k==='t'){ctx.globalAlpha=Math.min(1,f.life/14);ctx.font=(f.big?'34px ':'20px ')+FT1;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a0e10';ctx.strokeText(f.s,x,y);ctx.fillStyle=f.col;ctx.fillText(f.s,x,y)}
@@ -967,6 +980,7 @@ function drawTalk(){const c=G.civ;rr(W/2-300,H-156,600,96,14,'rgba(18,10,12,.92)
 /* ---------- tutorial ---------- */
 const TUT=[
  {t:()=>'Move with '+kn('l')+' '+kn('r')+'. '+kn('j')+' jumps over water and blocks. '+kn('u')+' / '+kn('d')+' climb ladders.',ok:()=>G.tut.mv>=160},
+ {t:()=>'Tap '+kn('l')+' or '+kn('r')+' twice quickly to dash. A dash carries you over water, once per jump in the air.',ok:()=>(G.tut.dash||0)>=1},
  {t:()=>'Press '+kn('a')+' to attack the way you face (hold '+kn('u')+' to strike upward). Three in a row make a combo.',ok:()=>G.tut.atk>=3},
  {t:()=>'Press '+kn('g')+' to dodge (slide). Time it as an enemy strikes. 10 s cooldown.',ok:()=>G.tut.dg>=1},
  {t:()=>'Press '+kn('q')+' for your class skill. It costs MP.',ok:()=>G.tut.sk>=1},

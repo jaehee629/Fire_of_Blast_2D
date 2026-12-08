@@ -5,8 +5,9 @@
 A side-scrolling 2D action platformer in a single HTML file: open `index.html` in a browser, or play it on GitHub Pages if Pages is enabled.
 
 ## Controls
-- ← / →: move
+- ← / →: move (double-tap to dash)
 - ↑ / ↓: climb ladders (hold ↑ to attack or cast upward)
+- ↓ on the ground: crouch (↓ + Space drops down through a wooden plank)
 - F: attack (press 3 times for the combo)
 - Space: jump (press F in the air for the jump attack)
 - G: dodge / slide (10 s cooldown)
@@ -20,7 +21,12 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.10.0 — Side-view platformer, keyboard controls
+## What's new in v0.10.1 — Dash and crouch
+- Double-tap ← or → to dash: a short burst forward with afterimages and speed lines. A dash carries you over water; in the air you get one dash per jump. Short cooldown.
+- Hold ↓ on the ground to crouch. A crouched hero is a smaller target, so wasp stingers fly over your head. ↓ + Space drops down through a wooden plank.
+- Tutorial and the help screen explain both.
+
+## v0.10.0 — Side-view platformer, keyboard controls
 - The game is a side-scrolling platformer again. The hero walks only left and right, and the stage scrolls to the right.
 - Mouse play is removed: everything in play is on the keyboard (see Controls). The mouse still works in menus and the status window.
 - ↑/↓ climb ladders, and holding ↑ attacks or casts upward. Attacks and skills have aim assist, and arcane arrows, fire bolts and ice bolts home in on nearby foes.
