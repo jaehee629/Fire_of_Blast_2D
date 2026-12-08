@@ -18,7 +18,16 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.4
+## What's new in v0.8.5
+- Warrior combo: the overhead wind-up frames whose blade left the source video are replaced, so the sword is always visible.
+- Jump: the body now rises and falls over its shadow following the jump physics, with take-off and landing frames. Space works while moving.
+- Giant Wasp: fires a ranged stinger instead of diving (telegraphed with "!", dodgeable with G, can miss) and keeps its distance.
+- Treasure chests are placed only on reachable ground, with a margin from blocked cells.
+- Collision fixes: on 1-4 the pond, the stream, the top-right terrace and the left pines are blocked; on 1-3 the battlements and top walls are blocked.
+- New interior area: on 1-3, press Enter at the castle door ("Enter: go inside") to fight two waves in the Throne hall (new top-down map). Leaving returns you to the door, and the courtyard keeps its state.
+- The treasure villager appears once per stage (in a random area from 1-1 to 1-4) and is one of 10 new villagers (men, women, children, elders).
+
+## v0.8.4
 - The hero no longer changes size while walking: the walk animation is scaled to the idle body height (the two clips were rendered at different figure sizes).
 - The grass pocket above the curved fence on the wheat-fields map is walkable again.
 - Meeting the rescued villager starts his thank-you line automatically, and the random box opens by itself. Enter still skips ahead.
