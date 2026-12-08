@@ -18,7 +18,11 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.7
+## What's new in v0.8.8
+- Villagers are smaller (adults about 0.8×, children about 0.6× and elders about 0.75× of their old size), so they no longer tower over the hero.
+- Natural flee animation: each of the 10 villagers has a dedicated running pose (new art, about 7.5 credits) with stride bob, lean, squash and dust.
+
+## v0.8.7
 - Jump attack: press Space to jump, then F at any point in the air to play the class's slash in mid-air (all four classes). It hits enemies below without the height check (with a wider lane), knocks them up, leaves a short trail, and shakes the screen on landing. It used to fail silently because the air-to-ground height check rejected every target.
 
 ## v0.8.6
