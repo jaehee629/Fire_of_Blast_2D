@@ -2,12 +2,11 @@
 
 *Formerly "Fire of Blast". The repository name is unchanged.*
 
-A belt-scroll 2D action game in a single HTML file: open `index.html` in a browser, or play it on GitHub Pages if Pages is enabled.
+A side-scrolling 2D action platformer in a single HTML file: open `index.html` in a browser, or play it on GitHub Pages if Pages is enabled.
 
 ## Controls
-- Right-click: move to the clicked spot (hold to follow the cursor)
-- Left-click: attack toward the cursor (3 clicks for the combo, also in the air)
-- Arrow keys: move
+- ← / →: move
+- ↑ / ↓: climb ladders (hold ↑ to attack or cast upward)
 - F: attack (press 3 times for the combo)
 - Space: jump (press F in the air for the jump attack)
 - G: dodge / slide (10 s cooldown)
@@ -19,8 +18,25 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - K: key settings (every key can be rebound; settings are saved in the browser)
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
+- The mouse works only in menus and the status window
 
-## What's new in v0.9.0
+## What's new in v0.10.0 — Side-view platformer, keyboard controls
+- The game is a side-scrolling platformer again. The hero walks only left and right, and the stage scrolls to the right.
+- Mouse play is removed: everything in play is on the keyboard (see Controls). The mouse still works in menus and the status window.
+- ↑/↓ climb ladders, and holding ↑ attacks or casts upward. Attacks and skills have aim assist, and arcane arrows, fire bolts and ice bolts home in on nearby foes.
+- Every area is a generated strip of ground with:
+  - water gaps
+  - low stone blocks
+  - wooden ledges with ladders
+  - a tower
+
+  Treasure chests sit on the high platforms. Falling in water costs 12% HP and puts you back on the bank.
+- Enemies come only from the front, from the sky (wasps) or out of the water (slimes), never from behind. Wasps hover above you and fire stingers. Ground monsters hop over blocks.
+- Whirlwind (the Warrior's ultimate) now spins in place and hits both sides.
+- The throne-hall side room of 1-3 is out for now, until there is side-view art for it.
+- Backgrounds reuse the existing five side-view paintings with parallax, and the terrain is drawn in code. No new Higgsfield art was generated.
+
+## v0.9.0
 - Full skill trees for all four classes: Q at the top, two W, two E under each W, and one R per side. An R needs an E on the same side.
   - Warrior: Q Bash. Left (melee): Slash Attack → Cross Attack / Power Strike → Whirlwind. Right (ranged): Double Slash → Sword Wave / Aura Blade → Blade Dance.
   - Sorcerer: Q Magic Arrow. Left (fire): Fireball → Firewall / Fire Blast → Meteor. Right (ice): Ice Ball → Icewall / Iceblast → Icestorm.
