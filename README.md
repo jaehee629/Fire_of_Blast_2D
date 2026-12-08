@@ -18,7 +18,12 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.3
+## What's new in v0.8.4
+- The hero no longer changes size while walking: the walk animation is scaled to the idle body height (the two clips were rendered at different figure sizes).
+- The grass pocket above the curved fence on the wheat-fields map is walkable again.
+- Meeting the rescued villager starts his thank-you line automatically, and the random box opens by itself. Enter still skips ahead.
+
+## v0.8.3
 - Warrior art: new idle and walk clips (Higgsfield, 50 credits) so he carries one greatsword. The old clips had drawn a second sword on his back.
 - Jump and skill wind-up frames where the raised blade left the video frame are replaced by held frames, so the sword no longer appears detached in mid-air.
 - The villager now starts on a fixed meadow spot near the path on each map and stays within reach of it while fleeing. He is unstuck after 1.5 s without movement.
