@@ -20,7 +20,20 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.9
+## What's new in v0.9.0
+- Full skill trees for all four classes: Q at the top, two W, two E under each W, and one R per side. An R needs an E on the same side.
+  - Warrior: Q Bash. Left (melee): Slash Attack → Cross Attack / Power Strike → Whirlwind. Right (ranged): Double Slash → Sword Wave / Aura Blade → Blade Dance.
+  - Sorcerer: Q Magic Arrow. Left (fire): Fireball → Firewall / Fire Blast → Meteor. Right (ice): Ice Ball → Icewall / Iceblast → Icestorm.
+  - Martial Artist: Q Tiger Rush. Left (melee): Rapid Fists → Dragon Kick / Iron Elbow → Hundred Fists. Right (ki): Ki Blast → Ki Wave / Spirit Orb → Ki Storm.
+  - Summoner: Q Wolf Ring. Left (summons): Summon Wisp → Fire Spirit / Earth Golem → Spirit Legion. Right (beast forms): Wolf Form → Bear Form / Panther Form → Primal Beast.
+- Every attack and skill now aims toward the mouse cursor in all directions (up, down, left, right, diagonals).
+- The Sorcerer's basic attack is now a 3-hit staff melee combo, like the other heroes'.
+- Ranged projectiles vanish after a set distance. Melee skills hit harder than ranged ones.
+- Q skill costs changed: Bash 15, Magic Arrow 12, Tiger Rush 30, Wolf Ring 38.
+- XP gain is ×4 for now, until XP is tuned.
+- The Summoner's beast forms use placeholder art (a tinted, scaled hero sprite). No new Higgsfield art was generated.
+
+## v0.8.9
 - Mouse controls:
   - Right-click moves the hero to the clicked spot, walking around obstacles using the collision grid. Hold the button to keep following the cursor; a small marker shows the destination.
   - Left-click attacks toward the cursor. Three clicks make the combo, and it works in the air for the jump attack.
