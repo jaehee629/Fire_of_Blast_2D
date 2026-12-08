@@ -18,7 +18,13 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.5
+## What's new in v0.8.6
+- Monsters hunt the fleeing villager first. While the villager is alive and not yet rescued, goblins, slimes and wasps path to the villager (using a second flow field) and attack them; wasps fire stingers at them.
+- Aggro rule: a monster the hero hits switches to the hero for about 4 seconds, and a monster within 110 px of the hero also fights the hero.
+- The villager now has 3 hit points, with a short invulnerability after each hit, so the player can intercept. "Rescued unharmed" needs full HP.
+- Villager art: 10 still images chosen by the owner (men, women, children, elders), drawn with a bob, lean and flip.
+
+## v0.8.5
 - Warrior combo: the overhead wind-up frames whose blade left the source video are replaced, so the sword is always visible.
 - Jump: the body now rises and falls over its shadow following the jump physics, with take-off and landing frames. Space works while moving.
 - Giant Wasp: fires a ranged stinger instead of diving (telegraphed with "!", dodgeable with G, can miss) and keeps its distance.

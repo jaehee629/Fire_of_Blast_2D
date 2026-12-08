@@ -77,13 +77,13 @@ function open8(x,z){const M=MAPS[G.si];if(!M)return walk(x,z);const m=M.cs*MK*1.
 function rndFree(from,minD){for(let k=0;k<240;k++){const x=60+R()*(MW-120),z=60+R()*(FD-120);if(open8(x,z)&&reach(x,z)&&(!from||Math.hypot(x-from[0],z-from[1])>=minD))return[x,z]}return freeNear(MW/2,FD/2)}
 function snap(o){if(!walk(o.x,o.z)){const q=freeNear(o.x,o.z);o.x=q[0];o.z=q[1]}}
 /* flow field: BFS distance from the player over the walkable grid, so monsters path around cliffs, trees and walls */
-let FLOW=null,FLOWT=-99;const OX=[1,-1,0,0,1,1,-1,-1],OZ=[0,0,1,-1,1,-1,1,-1];
-function flowCalc(){const M=MAPS[G.si];if(!M)return null;const gw=M.gw,gh=Math.ceil(M.h/M.cs),cs=M.cs*MK,q=freeNear(pl.x,pl.z),sx=(q[0]/cs)|0,sz=(q[1]/cs)|0;
+let FLOW=null,FLOWC=null,FLOWT=-99;const OX=[1,-1,0,0,1,1,-1,-1],OZ=[0,0,1,-1,1,-1,1,-1];
+function flowCalc(px,pz){const M=MAPS[G.si];if(!M)return null;const gw=M.gw,gh=Math.ceil(M.h/M.cs),cs=M.cs*MK,q=freeNear(px==null?pl.x:px,pz==null?pl.z:pz),sx=(q[0]/cs)|0,sz=(q[1]/cs)|0;
  const d=new Int16Array(gw*gh).fill(-1),Q=new Int32Array(gw*gh);let qh=0,qt=0;d[sz*gw+sx]=0;Q[qt++]=sz*gw+sx;
  const ok=(x,z)=>x>=0&&z>=0&&x<gw&&z<gh&&walk(x*cs+cs/2,z*cs+cs/2);
  while(qh<qt){const c=Q[qh++],cx=c%gw,cz=(c/gw)|0,dc=d[c];for(let k=0;k<8;k++){const ox=OX[k],oz=OZ[k],nx=cx+ox,nz=cz+oz;if(!ok(nx,nz))continue;if(ox&&oz&&!(ok(cx+ox,cz)&&ok(cx,cz+oz)))continue;const n=nz*gw+nx;if(d[n]>=0)continue;d[n]=dc+1;Q[qt++]=n}}
  return{d,gw,gh,cs}}
-function flowDir(e){if(!FLOW)return null;const {d,gw,gh,cs}=FLOW,cx=(e.x/cs)|0,cz=(e.z/cs)|0;let best=-1,bx=0,bz=0;const cc=(x,z)=>walk(x*cs+cs/2,z*cs+cs/2);
+function flowDir(e,F){F=F||FLOW;if(!F)return null;const {d,gw,gh,cs}=F,cx=(e.x/cs)|0,cz=(e.z/cs)|0;let best=-1,bx=0,bz=0;const cc=(x,z)=>walk(x*cs+cs/2,z*cs+cs/2);
  for(let k=0;k<8;k++){const ox=OX[k],oz=OZ[k],nx=cx+ox,nz=cz+oz;if(nx<0||nz<0||nx>=gw||nz>=gh)continue;const v=d[nz*gw+nx];if(v<0)continue;if(ox&&oz&&!(cc(cx+ox,cz)&&cc(cx,cz+oz)))continue;if(best<0||v<best||(v===best&&R()<.3)){best=v;bx=nx;bz=nz}}
  if(best<0)return null;return[bx*cs+cs/2-e.x,bz*cs+cs/2-e.z,best]}
 function clearLine(ax,az,bx,bz){const n=Math.ceil(Math.hypot(bx-ax,bz-az)/12)||1;for(let i=1;i<=n;i++)if(!walk(ax+(bx-ax)*i/n,az+(bz-az)*i/n))return false;return true}
@@ -260,7 +260,7 @@ function startStage(i){const S=ST[i],M=MAPS[i]||null;drops=[];if(M){MW=Math.roun
  Object.assign(G,{si:i,S,wi:0,lock:null,pend:[],spT:0,cam:0,camy:0,go:0,done:0,card:160,banner:'',bt:0,wt:90,trans:0});foes=[];shots=[];fx=[];
  const st=M?[M.start[0]*MK,M.start[1]*MK]:[200,FD/2];G.exit=M&&M.exit?[M.exit[0]*MK,M.exit[1]*MK]:[MW-80,FD/2];
  Object.assign(pl,{x:st[0],z:st[1],h:0,vh:0,vx:0,dir:1,st:'idle',ci:0,q:0,inv:60});FLOW=flowCalc();FLOWT=G.tick;mkChests(S);
- if(S.boss||S.hall||i!==G.civArea)G.civ=null;else{const q=M&&M.cv?freeNear(M.cv[0]*MK,M.cv[1]*MK):rndFree(st,350);G.civ={x:q[0],z:q[1],hp:1,max:1,st:'wait',t:0,hit:0,dir:-1,show:null,item:null,k:VILS.length?Math.floor(R()*VILS.length):-1}}
+ if(S.boss||S.hall||i!==G.civArea)G.civ=null;else{const q=M&&M.cv?freeNear(M.cv[0]*MK,M.cv[1]*MK):rndFree(st,350);G.civ={x:q[0],z:q[1],hp:3,max:3,st:'wait',t:0,hit:0,dir:-1,show:null,item:null,k:VILS.length?Math.floor(R()*VILS.length):-1}}
  G.cam=cl(pl.x-W*.5,0,MW-W);G.camy=cl(pl.z-H*.58,0,FD-H)}
 const live=()=>foes.filter(e=>e.st!=='dead').length;
 const hittable=e=>e.st!=='dead'&&e.st!=='down'&&!(e.st==='leap'&&e.h>50);
@@ -272,7 +272,7 @@ function txt(x,z,h,s,big,col){fx.push({k:'t',x,z,h,s:String(s),big,col:col||(big
 function dust(x,z){for(let i=0;i<6;i++)fx.push({k:'p',x:x+(R()-.5)*30,z,h:2,vx:(R()-.5)*3,vh:R()*1.5,life:20,col:'rgba(220,200,170,.7)',sz:4+R()*4})}
 
 /* ---------- combat ---------- */
-function hurtFoe(e,dmg,dir,kb,up,heavy,frz){
+function hurtFoe(e,dmg,dir,kb,up,heavy,frz){e.aggro=240;
  if(R()*100<missP(pl.lvl,e.lvl||1,eff(pl,'dex')-pl.d.base.dex)){txt(e.x,e.z,e.h+(e.boss?130:80),'MISS',0,'#bfae9f');e.flash=2;return}
  dmg=Math.round(dmg*strM(pl)*(.9+R()*.2));e.hp-=dmg;e.flash=heavy?9:5;
  G.combo++;G.ct=110;G.maxc=Math.max(G.maxc,G.combo);
@@ -349,7 +349,7 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp
 }
 
 /* ---------- enemies ---------- */
-function upFoe(e){e.anim++;if(e.flash>0)e.flash--;
+function upFoe(e){e.anim++;if(e.flash>0)e.flash--;if(e.aggro>0)e.aggro--;
  if(e.st==='air'){e.x+=e.vx;e.h+=e.vh;e.vh-=.5;if(e.h<=0&&e.vh<0){e.h=0;dust(e.x,e.z);if(e.hp<=0){e.st='dead';e.tm=50;G.kos++;gainXP(FT[e.ty].xp);dropLoot(e)}else{e.st='down';e.tm=e.ty==='b'?30:44}}return}
  if(e.st==='dead'){e.tm--;return}
  if(e.frz>0){e.frz--;return}
@@ -358,28 +358,30 @@ function upFoe(e){e.anim++;if(e.flash>0)e.flash--;
  AI[e.ty](e);
 }
 function approach(e,tx,tz,spd){const dx=tx-e.x,dz=tz-e.z,D=Math.hypot(dx,dz);if(D<3)return;let vx=dx/D,vz=dz/D,sp=spd,direct=1;
- if(MAPS[G.si]){if(D>360)sp*=1.5;if(!clearLine(e.x,e.z,tx,tz)){const f=flowDir(e);if(f){const L=Math.hypot(f[0],f[1])||1;vx=f[0]/L;vz=f[1]/L;direct=0}}}
+ if(MAPS[G.si]){if(D>360)sp*=1.5;if(!clearLine(e.x,e.z,tx,tz)){const f=flowDir(e,(FLOWC&&civT()&&Math.hypot(tx-G.civ.x,tz-G.civ.z)<130)?FLOWC:FLOW);if(f){const L=Math.hypot(f[0],f[1])||1;vx=f[0]/L;vz=f[1]/L;direct=0}}}
  let sx=vx*sp,sz=vz*sp*.85;if(direct){if(abs(sx)>abs(dx))sx=dx;if(abs(sz)>abs(dz))sz=dz}
  if(walk(e.x+sx,e.z+sz)){e.x+=sx;e.z+=sz}else{if(walk(e.x+sx,e.z))e.x+=sx;if(walk(e.x,e.z+sz))e.z+=sz}e.z=cl(e.z,0,FD)}
-const face=e=>{e.dir=pl.x>e.x?1:-1};
+const civT=()=>G.civ&&G.civ.st==='wait'&&G.civ.hp>0?G.civ:null;
+function tgt(e){const c=civT();if(c&&!(e.aggro>0)&&Math.hypot(pl.x-e.x,pl.z-e.z)>110)return c;return pl}
+const face=(e,t)=>{t=t||pl;e.dir=t.x>e.x?1:-1};
 const AI={
- g(e){const p=pl;e.cd--;
-  if(e.st==='walk'){face(e);const side=e.x<p.x?-1:1;approach(e,p.x+side*62,p.z+e.zo*.2,FT.g.spd);
+ g(e){const p=tgt(e);e.cd--;
+  if(e.st==='walk'){face(e,p);const side=e.x<p.x?-1:1;approach(e,p.x+side*62,p.z+e.zo*.2,FT.g.spd);
    if(abs(p.x-e.x)<84&&abs(p.z-e.z)<14&&e.cd<=0&&p.st!=='dead'){e.st='wind';e.tm=FT.g.wind}}
   else if(e.st==='wind'){if(--e.tm<=0){e.st='strike';e.tm=10;e.hit=0}}
   else if(e.st==='strike'){if(!e.hit&&hitsPl(e,-10,88,18)){hurtPl(FT.g.dmg,e.dir,0,e);e.hit=1}if(--e.tm<=0){e.st='rest';e.tm=14}}
   else if(e.st==='rest'){if(--e.tm<=0){e.st='walk';e.cd=60+R()*90}}},
- l(e){const p=pl;e.cd--;
-  if(e.st==='walk'){face(e);const side=e.x<p.x?-1:1;approach(e,p.x+side*54,p.z+e.zo*.2,FT.l.spd);
+ l(e){const p=tgt(e);e.cd--;
+  if(e.st==='walk'){face(e,p);const side=e.x<p.x?-1:1;approach(e,p.x+side*54,p.z+e.zo*.2,FT.l.spd);
    if(abs(p.x-e.x)<70&&abs(p.z-e.z)<14&&e.cd<=0&&p.st!=='dead'){e.st='wind';e.tm=FT.l.wind}}
   else if(e.st==='wind'){if(--e.tm<=0){e.st='strike';e.tm=14;e.hit=0;e.vx=e.dir*4}}
   else if(e.st==='strike'){e.x+=e.vx;e.vx*=.9;if(!e.hit&&hitsPl(e,-16,60,18)){hurtPl(FT.l.dmg,e.dir,0,e);e.hit=1}if(--e.tm<=0){e.st='rest';e.tm=16}}
   else if(e.st==='rest'){if(--e.tm<=0){e.st='walk';e.cd=70+R()*80}}},
- w(e){const p=pl;e.cd--;const HV=58;const fly=(tx,tz,sp)=>{const dx=tx-e.x,dz=tz-e.z,D=Math.hypot(dx,dz);if(D<2)return 1;const k=Math.min(1,sp/D),nx=cl(e.x+dx*k,20,MW-20),nz=cl(e.z+dz*k*.9,10,FD-10),ox=e.x,oz=e.z;if(walk(nx,nz)){e.x=nx;e.z=nz}else if(walk(nx,e.z))e.x=nx;else if(walk(e.x,nz))e.z=nz;return Math.hypot(e.x-ox,e.z-oz)>.3?1:0};
-  if(e.st==='walk'){face(e);e.h+=(HV+Math.sin(e.anim*.15)*8-e.h)*.1;const dx=p.x-e.x,dz=p.z-e.z,D=Math.hypot(dx,dz),sd=sgn(dx)||1;
+ w(e){const p=tgt(e);e.cd--;const HV=58;const fly=(tx,tz,sp)=>{const dx=tx-e.x,dz=tz-e.z,D=Math.hypot(dx,dz);if(D<2)return 1;const k=Math.min(1,sp/D),nx=cl(e.x+dx*k,20,MW-20),nz=cl(e.z+dz*k*.9,10,FD-10),ox=e.x,oz=e.z;if(walk(nx,nz)){e.x=nx;e.z=nz}else if(walk(nx,e.z))e.x=nx;else if(walk(e.x,nz))e.z=nz;return Math.hypot(e.x-ox,e.z-oz)>.3?1:0};
+  if(e.st==='walk'){face(e,p);e.h+=(HV+Math.sin(e.anim*.15)*8-e.h)*.1;const dx=p.x-e.x,dz=p.z-e.z,D=Math.hypot(dx,dz),sd=sgn(dx)||1;
    if(D>260||abs(dz)>60){if(!fly(p.x-sd*210,p.z+(dz>0?-1:1)*10,FT.w.spd))approach(e,p.x,p.z,FT.w.spd)}else if(D<150)fly(e.x-sd*80,e.z,FT.w.spd*.9);
-   if(D<330&&D>=140&&e.cd<=0&&p.st!=='dead'){e.st='wind';e.tm=FT.w.wind;face(e)}}
-  else if(e.st==='wind'){face(e);e.h+=(HV+16-e.h)*.1;if(e.tm===FT.w.wind-3)txt(e.x,e.z,e.h+46,'!',0,'#ffd36b');if(--e.tm<=0){e.st='strike';e.tm=26;e.hit=0;
+   if(D<330&&D>=140&&e.cd<=0&&p.st!=='dead'){e.st='wind';e.tm=FT.w.wind;face(e,p)}}
+  else if(e.st==='wind'){face(e,p);e.h+=(HV+16-e.h)*.1;if(e.tm===FT.w.wind-3)txt(e.x,e.z,e.h+46,'!',0,'#ffd36b');if(--e.tm<=0){e.st='strike';e.tm=26;e.hit=0;
     const sx=e.x-e.dir*22,sz=e.z,sh=e.h+6,dx=p.x-sx,dz=p.z-sz,D=Math.hypot(dx,dz)||1,v=7.5,T=D/v;shots.push({k:'sting',x:sx,z:sz,h:sh,vx:dx/D*v,vz:dz/D*v,vh:(16-sh)/T,life:Math.min(90,T+16),dmg:FT.w.dmg,src:e});SFX.swing()}}
   else if(e.st==='strike'){e.h+=(HV-8-e.h)*.15;fly(e.x-e.dir*40,e.z,1.2);if(--e.tm<=0){e.st='rest';e.tm=24}}
   else if(e.st==='rest'){e.h+=(HV-e.h)*.08;if(--e.tm<=0){e.st='walk';e.cd=80+R()*60}}},
@@ -415,7 +417,7 @@ function step(){G.tick++;if(G.mode==='load')return;
  if(G.ct>0&&--G.ct===0)G.combo=0;
  const S=G.S;
  upPl();
- if(foes.length&&G.tick-FLOWT>=6){FLOW=flowCalc();FLOWT=G.tick}
+ if(foes.length&&G.tick-FLOWT>=6){FLOW=flowCalc();FLOWC=civT()?flowCalc(G.civ.x,G.civ.z):null;FLOWT=G.tick}
  for(const e of foes)upFoe(e);
  for(let i=0;i<foes.length;i++)for(let j=i+1;j<foes.length;j++){const a=foes[i],b=foes[j];if(a.st==='dead'||b.st==='dead'||a.h||b.h)continue;const dx=b.x-a.x,dz=b.z-a.z,r=(a.w+b.w)*.8;if(abs(dx)<r&&abs(dz)<12){const s=dx>=0?1:-1;a.x-=s*.7;b.x+=s*.7}}
  foes=foes.filter(e=>!(e.st==='dead'&&e.tm<=0));
@@ -424,6 +426,7 @@ function step(){G.tick++;if(G.mode==='load')return;
      for(const e of foes)if(hittable(e)&&abs(e.x-s.x)<82+e.w*.5&&abs(e.z-s.z)<40)hurtFoe(e,s.m.dmg,s.dir,s.m.kb,s.m.up,1)}continue}
    for(const e of foes){if(!hittable(e)||s.hs.has(e))continue;
     if(abs(e.x-s.x)<e.w+14&&abs(e.z-s.z)<(s.k==='wave'?28:20)+(e.boss?12:0)&&abs(e.h+40-s.h)<80){s.hs.add(e);hurtFoe(e,s.dmg,sgn(s.vx),s.kb,s.up,s.heavy);if(s.k==='bolt'&&!s.pierce){s.life=0;sparks(s.x,s.z,s.h,8,'#9ff4ff',4);break}}}}
+  else if(civT()&&G.civ.hit<=0&&abs(G.civ.x-s.x)<22&&abs(G.civ.z-s.z)<16&&s.h<60){civHurt(G.civ);s.life=0}
   else if(abs(pl.x-s.x)<22&&abs(pl.z-s.z)<16&&pl.h<(s.k==='fire'?44:40)&&(s.k!=='sting'||s.h<pl.h+60)){if(hurtPl(s.dmg,sgn(s.vx)||1,s.k==='fire',s.src))s.life=0}}
  shots=shots.filter(s=>s.life>0&&s.x>G.cam-200&&s.x<G.cam+W+200);
  for(const f of fx){f.life--;if(f.k==='p'){f.x+=f.vx;f.h+=f.vh;f.vh-=.25;if(f.h<0)f.h=0}else if(f.k==='r')f.r+=(f.max-f.r)*.25;else if(f.k==='t')f.h+=.8}
@@ -762,11 +765,12 @@ function drawTree(p,d){
 
 /* ---------- villager ---------- */
 const VIL={id:'vil',name:'Villager',body:'#7a9a5a',trim:'#e0d0b0',acc:'#c04040',skin:'#f0c9a5',leg:'#5a4a3a',rest:0};
+function civHurt(c){c.hp--;c.hit=50;sparks(c.x,c.z,40,6,'#ff7a6b',4);SFX.hurt();txt(c.x,c.z,120,'Help!',0,'#ff9a8a');if(c.hp<=0){c.hp=0;c.st='dead';G.banner='The villager fell…';G.bt=120}}
 function civStep(){const c=G.civ;if(!c)return;if(c.hit>0)c.hit--;c.t++;const p=pl,near=abs(p.x-c.x)<80&&abs(p.z-c.z)<45;
  if(c.st==='wait'){if(c.hx==null){c.hx=c.x;c.hz=c.z}const lo=Math.max(40,c.hx-220),hi=Math.min(MW-40,c.hx+220);let th=null,td=1e9;for(const e of foes){if(e.st==='dead')continue;const dd=abs(e.x-c.x)+abs(e.z-c.z)*2;if(dd<td){td=dd;th=e}}
   if(th&&td<300){const dx=sgn(c.x-th.x)||(c.x<(lo+hi)/2?1:-1);let nx=c.x+dx*2.4;if(nx<lo||nx>hi){nx=cl(nx,lo,hi)}c.dir=nx!==c.x?dx:c.dir;if(walk(nx,c.z)&&abs(nx-c.hx)<260)c.x=nx;const nz=cl(c.z+(sgn(c.z-th.z)||(c.z<FD/2?-1:1))*(abs(c.z-th.z)<70?1.1:.3),8,FD-8);if(walk(c.x,nz)&&abs(nz-c.hz)<200)c.z=nz;c.flee=1;c.tg=null}
   else{if(c.tg==null||abs(c.x-c.tg)<6||c.t%150===0)c.tg=cl(c.hx+(R()-.5)*280,lo,hi);const dx=sgn(c.tg-c.x);if(dx&&walk(c.x+dx*1.1,c.z)){c.x+=dx*1.1;c.dir=dx;c.flee=1}else{if(dx)c.tg=null;c.flee=0}}
-  for(const e of foes)if(e.st!=='dead'&&abs(e.x-c.x)<60&&abs(e.z-c.z)<30&&G.tick%24===0){c.hp=0;c.hit=20;sparks(c.x,c.z,40,6,'#ff7a6b',4);if(c.hp<=0){c.hp=0;c.st='dead';G.banner='The villager fell…';G.bt=120;break}}
+  if(c.hit<=0)for(const e of foes)if(e.st!=='dead'&&e.st!=='down'&&e.st!=='air'&&e.st!=='hurt'&&abs(e.x-c.x)<(e.st==='strike'||e.st==='charge'?92:50)&&abs(e.z-c.z)<30){civHurt(c);break}
   if(c.st==='wait'&&G.wi>=2&&G.lock===null&&c.hp>0){c.st='saved';G.banner=c.hp>=c.max?'Villager rescued unharmed!  Walk up for a better reward':'Villager rescued!  Walk up to them';G.bt=200}}
  else if(c.st==='saved'){c.dir=p.x<c.x?-1:1;if(near){c.st='talk';c.t=0;SFX.sel()}}
  else if(c.st==='talk'){if((c.t>15&&P.ok)||c.t>110){c.st='box';c.t=0;SFX.skill()}}
