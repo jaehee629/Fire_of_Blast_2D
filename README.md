@@ -18,7 +18,12 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.2
+## What's new in v0.8.3
+- Warrior art: new idle and walk clips (Higgsfield, 50 credits) so he carries one greatsword. The old clips had drawn a second sword on his back.
+- Jump and skill wind-up frames where the raised blade left the video frame are replaced by held frames, so the sword no longer appears detached in mid-air.
+- The villager now starts on a fixed meadow spot near the path on each map and stays within reach of it while fleeing. He is unstuck after 1.5 s without movement.
+
+## v0.8.2
 - Space is Jump again (press F in the air for the jump attack).
 - G is Dodge / slide: brief invulnerability, 10 s cooldown unchanged.
 - The key settings screen, HUD hints, tutorial and help text are updated. A previously saved key layout that had Space as dodge is migrated automatically.
