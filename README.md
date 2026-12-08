@@ -18,7 +18,10 @@ A belt-scroll 2D action game in a single HTML file: open `index.html` in a brows
 - Backspace: skip the tutorial
 - Tab: switch Status / Skills tab
 
-## What's new in v0.8.6
+## What's new in v0.8.7
+- Jump attack: press Space to jump, then F at any point in the air to play the class's slash in mid-air (all four classes). It hits enemies below without the height check (with a wider lane), knocks them up, leaves a short trail, and shakes the screen on landing. It used to fail silently because the air-to-ground height check rejected every target.
+
+## v0.8.6
 - Monsters hunt the fleeing villager first. While the villager is alive and not yet rescued, goblins, slimes and wasps path to the villager (using a second flow field) and attack them; wasps fire stingers at them.
 - Aggro rule: a monster the hero hits switches to the hero for about 4 seconds, and a monster within 110 px of the hero also fights the hero.
 - The villager now has 3 hit points, with a short invulnerability after each hit, so the player can intercept. "Rescued unharmed" needs full HP.
