@@ -623,7 +623,7 @@ function step(){G.tick++;if(G.mode==='load')return;
  for(const o of drops){o.life--;const h0=o.h;o.h+=o.vh;o.vh-=.4;const g=floorHit(o.x,h0,o.h);if(g>PIT&&o.vh<=0){o.h=g;o.vh=0}if(o.h<-80)o.life=0;if(o.life<1750&&abs(o.x-pl.x)<34&&abs(o.h-pl.h)<60){if(o.k==='it'){o.life=0;giveItem(pl,o.it);txt(pl.x,pl.z,pl.h+100,o.it.n,0,RAR[o.it.r].c)}else if(pl.pot[o.i]<potCap(pl)){pl.pot[o.i]++;o.life=0;txt(pl.x,pl.z,pl.h+100,POT[o.i].n+' potion',0,POT[o.i].c);SFX.sel()}}}
  drops=drops.filter(o=>o.life>0);
  /* waves */
- if(G.lock===null&&G.wi<S.waves.length&&G.go===0&&!(G.tut&&G.tut.step<5)&&--G.wt<=0){G.lock=0;G.wt=100;G.pend=S.waves[G.wi].f.split('');G.spT=20;G.wi++;if(S.boss){G.banner='The Goblin Chief';G.bt=150}}
+ if(G.lock===null&&G.wi<S.waves.length&&G.go===0&&!(G.tut&&G.tut.step<5)&&--G.wt<=0){G.lock=0;G.wt=100;G.pend=S.waves[G.wi].f.split('').flatMap(c=>c==='B'?[c]:[c,c]);G.spT=20;G.wi++;if(S.boss){G.banner='The Goblin Chief';G.bt=150}}
  if(G.lock!==null){
   if(G.pend.length&&--G.spT<=0&&live()<(S.boss?3:4)){const t=G.pend.shift();let sx,sh,from='front';
    if(t==='B'){sx=Math.min(MW-140,G.cam+W*.78);sh=groundAt(sx,600,0)}

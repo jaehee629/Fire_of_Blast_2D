@@ -21,7 +21,10 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.11.1 — Potion guard
+## What's new in v0.11.2 — Double enemies
+- Every wave in every map now spawns twice as many enemies (each enemy in a wave comes in a pair). The Goblin Chief boss is still a single boss.
+
+## v0.11.1 — Potion guard
 - Potions can no longer be drunk when they would be wasted: Health at full HP, Mana at full MP, Elixir when both are full, Stone skin while it is still active.
 - A short notice ("HP already full", "MP already full", "HP and MP already full", "Stone skin still active") appears above the hotbar instead, and the potion is not consumed.
 
