@@ -21,7 +21,11 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.11.0 — Warrior skill motions
+## What's new in v0.11.1 — Potion guard
+- Potions can no longer be drunk when they would be wasted: Health at full HP, Mana at full MP, Elixir when both are full, Stone skin while it is still active.
+- A short notice ("HP already full", "MP already full", "HP and MP already full", "Stone skin still active") appears above the hotbar instead, and the potion is not consumed.
+
+## v0.11.0 — Warrior skill motions
 - All nine Warrior skills now have their own motions, Korean names and new descriptions: 자루 치기 (Bash: pull back, then a pommel strike that staggers the foe), 베기 (Slash Attack: shoulder-to-hip diagonal cut), 이연참 (Double Slash: cut, then a reverse cut along the same arc), 십자베기 (Cross Attack: two crossing cuts that leave an X, heavy hit at the centre), 강격 (Power Strike: wind-up, step in, overhead slam with hit-stop and screen shake), 회오리베기 (Whirlwind), 검기파 (Sword Wave: crescent projectile), 오러 블레이드 (Aura Blade: now a 9 s buff, +30% sword damage and +35% reach, glowing blade and a HUD bar), 검무 (Blade Dance: slash past, turn and launch the foe behind, then a long lunge).
 - New tapered slash-arc and sword-trail effects, crescent Sword Wave, a stagger state for hit foes, afterimages on Blade Dance.
 

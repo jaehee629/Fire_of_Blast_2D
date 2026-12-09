@@ -379,7 +379,8 @@ const skLv=(p,k)=>p.skl[k]||0;
 function skCost(p,k){const b=k==='q'?p.d.cost:skOf(p,k).cost;return Math.round(b*(1-.08*(skLv(p,k)-1)))}
 const skDmg=(p,k,b)=>b*(1+.2*(skLv(p,k)-1))*strM(p);
 const POT=[{n:'Health',hp:.4,c:'#e8453c'},{n:'Mana',mp:.5,c:'#4fb3ff'},{n:'Elixir',hp:1,mp:1,c:'#ffd36b'},{n:'Stone skin',inv:240,c:'#bfae9f'}];
-function usePot(i){const p=pl,q=POT[i];if(p.pot[i]<=0||p.st==='dead')return;p.pot[i]--;if(q.hp)p.hp=Math.min(mhp(p),p.hp+mhp(p)*q.hp);if(q.mp)p.mp=Math.min(mmp(p),p.mp+mmp(p)*q.mp);if(q.inv)p.inv=Math.max(p.inv,q.inv);ring(p.x,p.z,30,q.c,90);sparks(p.x,p.z,50,14,q.c,4);SFX.magic();txt(p.x,p.z,p.h+110,q.n,0,q.c)}
+function potFull(p,q){const hf=p.hp>=mhp(p)-1e-6,mf=p.mp>=mmp(p)-1e-6;if(q.inv)return p.inv>=120?'Stone skin still active':'';if(q.hp&&q.mp)return hf&&mf?'HP and MP already full':'';if(q.hp)return hf?'HP already full':'';if(q.mp)return mf?'MP already full':'';return ''}
+function usePot(i){const p=pl,q=POT[i];if(p.pot[i]<=0||p.st==='dead')return;const why=potFull(p,q);if(why){G.note=why;G.noteT=50;SFX.sel();return}p.pot[i]--;if(q.hp)p.hp=Math.min(mhp(p),p.hp+mhp(p)*q.hp);if(q.mp)p.mp=Math.min(mmp(p),p.mp+mmp(p)*q.mp);if(q.inv)p.inv=Math.max(p.inv,q.inv);ring(p.x,p.z,30,q.c,90);sparks(p.x,p.z,50,14,q.c,4);SFX.magic();txt(p.x,p.z,p.h+110,q.n,0,q.c)}
 let drops=[];
 function mkFoe(ty,x,z){const d=FT[ty],lv=(G.S&&G.S.lvl)||1,hp=Math.round(d.hp*(1+(lv-1)*.12));return{ty,x,z,h:0,vh:0,vx:0,dir:-1,lvl:lv,hp,max:hp,w:d.w,st:'walk',tm:0,cd:50+R()*60,flash:0,frz:0,anim:R()*100,boss:ty==='B',stg:0,zo:(R()-.5)*40,p2:0}}
 function startGame(i,tut){pl=newPl(CL[i]);Object.assign(G,{mode:'play',time:0,kos:0,maxc:0,combo:0,winT:0,paused:0,tut:null,hallDone:0,saved:null,civArea:Math.floor(R()*4)});pets=[];if(tut)tutStart();startStage(0)}
@@ -600,7 +601,7 @@ function step(){G.tick++;if(G.mode==='load')return;
  if(G.hs>0){G.hs--;return}
  if(G.winT>0){if(G.winT>130&&G.tick%3)return;if(--G.winT===0){G.mode='win';return}}
  for(const k of BK)if(B[k]>0)B[k]--;
- G.time++;if(G.card>0)G.card--;if(G.go>0)G.go--;if(G.red>0)G.red--;if(G.nomp>0)G.nomp--;if(G.bt>0)G.bt--;
+ G.time++;if(G.card>0)G.card--;if(G.go>0)G.go--;if(G.red>0)G.red--;if(G.nomp>0)G.nomp--;if(G.noteT>0)G.noteT--;if(G.bt>0)G.bt--;
  if(G.ct>0&&--G.ct===0)G.combo=0;
  const S=G.S;
  upPl();
@@ -902,7 +903,7 @@ function hud(){const p=pl,d=p.d,S=G.S;
  bar(84,40,232,13,p.hp/mhp(p),'#e8453c','#3a1a1c');bar(84,59,232,8,p.mp/mmp(p),'#4fb3ff','#1a2a3a');
  ctx.font='12px '+FT2;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(Math.ceil(p.hp)+' / '+mhp(p),312,51);
  ctx.textAlign='left';ctx.font='12px '+FT2;ctx.fillStyle='#e8dccf';ctx.fillText('Lv '+p.lvl+(p.pts||p.sp?'  ·  S: '+(p.pts+p.sp)+' points to spend':''),84,80);bar(230,73,86,6,p.lvl>=LMAX?1:p.xp/XPN(p.lvl),'#9fe3ff','#1a2a3a');
- if(G.nomp){ctx.fillStyle='#ff8a7a';ctx.font='13px '+FT1;ctx.textAlign='center';ctx.fillText('Not enough MP',W/2,H-72)}
+ if(G.nomp){ctx.fillStyle='#ff8a7a';ctx.font='13px '+FT1;ctx.textAlign='center';ctx.fillText('Not enough MP',W/2,H-72)}else if(G.noteT>0){ctx.fillStyle='#ffd98a';ctx.font='13px '+FT1;ctx.textAlign='center';ctx.fillText(G.note,W/2,H-72)}
  if(p.aura>0){const x=14,y=H-78;rr(x,y,206,12,5,'rgba(18,10,12,.7)');ctx.fillStyle='#6fe3ff';ctx.fillRect(x+2,y+2,202*p.aura/(540+60*(skLv(p,'e')-1)),8);ctx.fillStyle='#fff';ctx.font='9px '+FT2;ctx.textAlign='left';ctx.fillText('Aura Blade',x+4,y+10)}
  /* skill bar */
  [['q',kn('q')],['w',kn('w')],['e',kn('e')],['r',kn('rr')]].forEach(([k,lab],i)=>{const x=14+i*52,y=H-62;const S2=skOf(p,k),lv=skLv(p,k),on=lv>0&&S2,cd=p.cds[k]||0;rr(x,y,46,46,9,on?'rgba(18,10,12,.82)':'rgba(18,10,12,.45)');
@@ -1053,7 +1054,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)FLIP=-FLIP});
 let last=performance.now(),acc=0;
 function frame(ts){requestAnimationFrame(frame);acc+=Math.min(100,ts-last);last=ts;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;step();n++;for(const k in P)delete P[k]}render()}
 requestAnimationFrame(frame);
-window.__G={DOOR,HALL,enterHall,leaveHall,get shots(){return shots},get fx(){return fx},MAPS,walk,walkH,groundAt,floorHit,wallAt,ladderAt,get SOL(){return SOL},get LAD(){return LAD},get LVL(){return LVL},mkLevel,inPlay,setAim,aimAssist,near,hitH,phys,SKW,SKS,SKM,SKU,TBL,nodeState,get pets(){return pets},FORMS,shapeshift,spawnPet,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
+window.__G={mhp,mmp,potFull,DOOR,HALL,enterHall,leaveHall,get shots(){return shots},get fx(){return fx},MAPS,walk,walkH,groundAt,floorHit,wallAt,ladderAt,get SOL(){return SOL},get LAD(){return LAD},get LVL(){return LVL},mkLevel,inPlay,setAim,aimAssist,near,hitH,phys,SKW,SKS,SKM,SKU,TBL,nodeState,get pets(){return pets},FORMS,shapeshift,spawnPet,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
 }
 </script>
 </body>
