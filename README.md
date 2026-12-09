@@ -21,7 +21,12 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.10.1 — Dash and crouch
+## What's new in v0.10.2 — Climbing and crouch art
+- Climbing a ladder now shows the hero from behind, with a two-frame climbing animation (new art for all four classes).
+- Crouching (hold ↓) now uses a real crouched pose for all four classes instead of a squashed standing sprite.
+- 8 new sprite frames were generated on Higgsfield (about 6 credits); the file grew to about 13.5 MB because of the larger sprite atlas.
+
+## v0.10.1 — Dash and crouch
 - Double-tap ← or → to dash: a short burst forward with afterimages and speed lines. A dash carries you over water; in the air you get one dash per jump. Short cooldown.
 - Hold ↓ on the ground to crouch. A crouched hero is a smaller target, so wasp stingers fly over your head. ↓ + Space drops down through a wooden plank.
 - Tutorial and the help screen explain both.
