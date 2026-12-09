@@ -152,7 +152,7 @@ const SFX={swing:()=>noise(.07,.05,5000),hit:()=>{noise(.07,.16,2600);tone(220,.
 /* ---------- data ---------- */
 const CL=[
 {id:'war',name:'Warrior',tag:'Iron and edge',hp:210,mp:100,reg:.1,spd:2.9,body:'#4f6f96',trim:'#c9d3dc',acc:'#d8452f',skin:'#e7b48f',leg:'#2f3d52',rest:1,
- desc:'Greatsword with long reach. Left tree: crushing melee. Right tree: sword waves at range.',sk:'Bash',cost:15,base:{str:12,dex:6,life:12,ene:5},st:[5,2,4],
+ desc:'Greatsword with long reach. Left tree: crushing melee. Right tree: sword waves at range.',sk:'자루 치기',cost:15,base:{str:12,dex:6,life:12,ene:5},st:[5,2,4],
  combo:[{s:8,a:5,r:13,dmg:15,x1:110,kb:3,a0:-2.3,a1:.8},{s:7,a:5,r:13,dmg:17,x1:114,kb:3,a0:.9,a1:-1.6},{s:14,a:7,r:26,dmg:38,x1:134,kb:12,up:7,heavy:1,a0:-2.9,a1:1.2}]},
 {id:'sor',name:'Sorcerer',tag:'Ember and frost',hp:140,mp:150,reg:.32,spd:2.8,body:'#5b3f8c',trim:'#e9d38a',acc:'#59e0d0',skin:'#f0c9a5',leg:'#3b2960',rest:-1.35,
  desc:'Fights up close with her staff. Left tree: fire spells. Right tree: ice spells.',sk:'Magic Arrow',cost:12,base:{str:6,dex:8,life:7,ene:14},st:[3,3,5],
@@ -276,20 +276,50 @@ const SK={q:{n:'Class skill',T:0,cost:0},
  e3:{n:'Piercing Bolt',d:'One long bolt that goes through foes',T:30,F:8,cost:42,dmg:34},e4:{n:'Quake',d:'Wide slam, knocks everything down',T:40,F:16,cost:50,dmg:24},
  r:{n:'Ultimate',d:'Storm of strikes across the screen',T:64,F:10,cost:80,dmg:18}};SK.r1=SK.r;SK.r2=SK.r;
 /* Warrior tree: left = melee (high damage), right = ranged sword waves (lower damage, limited range) */
-const SKW={q:{n:'Bash',d:'A heavy hilt bash in front of you',T:24,F:10,cost:15,dmg:32,fn:(p,t,m,S)=>{if(t===S.F){SFX.heavy();G.shk=Math.max(G.shk,6);slashFx(p,70,'#fff');melee(p,{x0:-20,x1:110,lane:34,dmg:S.dmg*m,kb:10,up:4,heavy:1})}}},
- w1:{n:'Slash Attack',d:'One wide, hard slash (melee)',T:26,F:9,cost:25,dmg:40,fn:(p,t,m,S)=>{if(t===S.F){SFX.swing();slashFx(p,110,'#ffe9a8');melee(p,{x0:-30,x1:130,lane:46,dmg:S.dmg*m,kb:8,up:2,heavy:1})}}},
- w2:{n:'Double Slash',d:'Two sword waves fly ahead and fade after a short distance (ranged)',T:28,F:8,cost:25,dmg:14,fn:(p,t,m,S)=>{if(t===S.F||t===S.F+6){SFX.swing();pshot(p,{k:'swave',sp:10,range:300,dmg:S.dmg*m,kb:3,pierce:1,col:'#dfe8ff',sz:1})}}},
- e1:{n:'Cross Attack',d:'Two crossing slashes (melee)',T:34,F:8,cost:36,dmg:30,fn:(p,t,m,S)=>{if(t===S.F||t===S.F+9){SFX.swing();if(t!==S.F)p.hs=new Set();slashFx(p,100,'#ffe9a8',t===S.F?-.6:.6);melee(p,{x0:-40,x1:120,lane:48,dmg:S.dmg*m,kb:7,up:3,heavy:t!==S.F?1:0})}}},
- e2:{n:'Power Strike',d:'Long wind-up, then one crushing blow (melee)',T:40,F:18,cost:40,dmg:85,fn:(p,t,m,S)=>{if(t<S.F&&t%3===0)sparks(p.x,p.z,p.h+50,2,'#ffd36b',2);if(t===S.F){SFX.boom();G.shk=Math.max(G.shk,14);slashFx(p,130,'#fff');dust(p.x+p.ax*60,p.z,p.h);melee(p,{x0:-20,x1:140,lane:44,dmg:S.dmg*m,kb:16,up:12,heavy:1})}}},
- e3:{n:'Sword Wave',d:'A big sword wave that flies far and cuts through foes (ranged)',T:30,F:10,cost:36,dmg:34,fn:(p,t,m,S)=>{if(t===S.F){SFX.boom();G.shk=Math.max(G.shk,5);pshot(p,{k:'swave',sp:11,range:420,dmg:S.dmg*m,kb:8,up:4,heavy:1,pierce:1,col:'#fff',sz:1.6})}}},
- e4:{n:'Aura Blade',d:'Three blades of aura fan out ahead of you (ranged)',T:30,F:10,cost:38,dmg:18,fn:(p,t,m,S)=>{if(t===S.F){SFX.magic();for(const o of [-.35,0,.35]){const a=Math.atan2(p.az,p.ax)+o;pshot(p,{k:'aura',sp:12,range:340,dmg:S.dmg*m,kb:4,ax:Math.cos(a),az:Math.sin(a),col:'#b7e3ff',sz:1})}}}},
- r1:{n:'Whirlwind',d:'Spin in place with your sword out, slicing everything around you on every side (melee ultimate)',T:72,F:4,cost:70,dmg:15,fn:(p,t,m,S)=>{p.inv=Math.max(p.inv,3);p.ww=t<64?t:0;if(t===1){ring(p.x,p.z,6,'#ffe9a8',150);SFX.swing()}
+/* slash visuals: angles are in facing-right convention (0 = forward, -PI/2 = up, +PI/2 = down); mirrored for dir=-1 */
+function arcFx(p,a0,a1,r,col,w,T,hh,ox){const d=p.dir,m=a=>d>0?a:PI-a;fx.push({k:'arc',x:p.x+(ox||0)*d,z:p.z,h:p.h+(hh==null?48:hh),a0:m(a0),a1:m(a1),r,w:w||14,life:T||10,T:T||10,col})}
+function lnFx(p,x0,h0,x1,h1,col,w,T,inst){const d=p.dir;fx.push({k:'ln',x:p.x,z:p.z,h:p.h,x0:x0*d,y0:-h0,x1:x1*d,y1:-h1,w:w||12,life:T||12,T:T||12,col,inst})}
+function stepFwd(p,n){for(let i=0;i<n;i++){if(walkH(p.x+p.dir,p.h))p.x+=p.dir;else break}}
+function ghost(p){fx.push({k:'gs',x:p.x,z:p.z,h:p.h,life:10,snap:Object.assign({},p,{ga:1})})}
+const SKW={q:{n:'자루 치기',en:'Bash',d:'Bash: pull the sword back, then slam the pommel into the foe in front; it staggers them, opening a window for a follow-up slash',T:22,F:8,cost:15,dmg:30,
+  fn:(p,t,m,S)=>{if(t<=4&&walkH(p.x-p.dir,p.h))p.x-=p.dir;if(t===S.F-1)stepFwd(p,8);if(t===S.F){SFX.heavy();G.shk=Math.max(G.shk,6);G.hs=Math.max(G.hs,4);stepFwd(p,4);lnFx(p,14,50,78,50,'#fff',12,7);ring(p.x+p.dir*66,p.z,p.h+50,'#ffe9a8',40);sparks(p.x+p.dir*66,p.z,p.h+50,6,'#fff',4);melee(p,{x0:-10,x1:96,lane:30,dmg:S.dmg*m,kb:6,up:0,heavy:0,stun:36})}},
+  an:(p,t,S)=>t<=4?['atk1',t/4*.3]:t<=S.F?['atk1',.3+(t-4)/(S.F-4)*.42]:['atk1',.72+(t-S.F)/(S.T-S.F)*.24]},
+ w1:{n:'베기',en:'Slash Attack',d:'Slash Attack: one diagonal cut from the shoulder to the opposite hip; short and quick to recover from (melee)',T:20,F:6,cost:25,dmg:40,
+  fn:(p,t,m,S)=>{if(t===S.F-1)stepFwd(p,6);if(t===S.F){SFX.swing();arcFx(p,-1.9,.9,72,'#fff1c4',22,9,50,12);melee(p,{x0:-30,x1:126,lane:46,dmg:S.dmg*m,kb:7,up:2,heavy:0})}},
+  an:(p,t,S)=>t<=S.F?['atk0',t/S.F*.69]:['atk0',.69+(t-S.F)/(S.T-S.F)*.3]},
+ w2:{n:'이연참',en:'Double Slash',d:'Double Slash: a diagonal cut, then the wrist turns and the blade comes back up along the same arc; two fast hits up close (melee)',T:30,F:7,cost:25,dmg:24,
+  fn:(p,t,m,S)=>{if(t===S.F-1)stepFwd(p,5);if(t===S.F){SFX.swing();arcFx(p,-1.9,.9,70,'#fff1c4',21,9,50,12);melee(p,{x0:-30,x1:122,lane:46,dmg:S.dmg*m,kb:3,up:0,heavy:0})}
+   if(t===S.F+8){p.hs=new Set();SFX.swing();arcFx(p,.9,-1.9,72,'#fff',22,9,50,12);melee(p,{x0:-30,x1:124,lane:48,dmg:S.dmg*m,kb:6,up:5,heavy:0})}},
+  an:(p,t,S)=>t<=S.F?['atk0',t/S.F*.69]:t<S.F+6?['atk0',.69+(t-S.F)/6*.2]:t<S.F+8?['atk1',.5]:['atk1',.72+(t-S.F-8)/(S.T-S.F-8)*.25]},
+ e1:{n:'십자베기',en:'Cross Attack',d:'Cross Attack: left shoulder to right hip, then right shoulder to left hip, leaving an X in front of you; the crossing point takes a heavy hit (melee)',T:42,F:8,cost:36,dmg:28,
+  fn:(p,t,m,S)=>{if(t===S.F-1)stepFwd(p,5);if(t===S.F){SFX.swing();arcFx(p,-1.9,.9,70,'#fff1c4',21,9,50,12);melee(p,{x0:-30,x1:122,lane:48,dmg:S.dmg*m,kb:4,up:0,heavy:0})}
+   if(t===S.F+9){p.hs=new Set();SFX.swing();arcFx(p,-.7,2.2,70,'#fff1c4',21,9,50,12);melee(p,{x0:-30,x1:122,lane:48,dmg:S.dmg*m,kb:4,up:0,heavy:0})}
+   if(t===S.F+18){p.hs=new Set();SFX.boom();G.shk=Math.max(G.shk,10);G.hs=Math.max(G.hs,8);lnFx(p,26,104,120,0,'#fff',16,26,1);lnFx(p,120,104,26,0,'#fff',16,26,1);ring(p.x+p.dir*75,p.z,p.h+52,'#fff',70);sparks(p.x+p.dir*75,p.z,p.h+52,16,'#ffe9a8',7);melee(p,{x0:20,x1:126,lane:44,dmg:S.dmg*m*1.5,kb:12,up:8,heavy:1})}},
+  an:(p,t,S)=>t<=S.F?['atk0',t/S.F*.69]:t<S.F+9?['atk0',.69+(t-S.F)/9*.2]:t<S.F+18?['atk1',(t-S.F-9)/9*.72]:['atk1',.72+(t-S.F-18)/(S.T-S.F-18)*.26]},
+ e2:{n:'강격',en:'Power Strike',d:'Power Strike: raise the sword overhead with both hands, step in and bring it down; slow to wind up, but it breaks even a guard. The hit freezes and shakes the screen (melee)',T:46,F:22,cost:40,dmg:90,
+  fn:(p,t,m,S)=>{if(t<S.F-6&&t%3===0)sparks(p.x-p.dir*6,p.z,p.h+120,2,'#ffd36b',2);if(t>=S.F-6&&t<S.F)stepFwd(p,4);
+   if(t===S.F){SFX.boom();G.shk=Math.max(G.shk,18);G.hs=Math.max(G.hs,12);dust(p.x+p.dir*60,p.z,p.h);lnFx(p,-4,136,86,0,'#fff',26,10);arcFx(p,-1.7,.5,92,'#fff1c4',24,9,52,8);ring(p.x+p.dir*64,p.z,p.h+4,'#fff',110);sparks(p.x+p.dir*70,p.z,p.h+10,18,'#ffd36b',8);melee(p,{x0:-20,x1:150,lane:44,dmg:S.dmg*m,kb:16,up:12,heavy:1})}},
+  an:(p,t,S)=>t<S.F-6?['atk2',.06+Math.min(1,t/10)*.22,{rot:-.07+(t>8?Math.sin(t*2.3)*.015:0)}]:t<S.F?['atk2',.3+(t-S.F+6)/6*.18]:['atk2',.5+(t-S.F)/(S.T-S.F)*.45]},
+ e3:{n:'검기파',en:'Sword Wave',d:'Sword Wave: a big swing sends a crescent of sword energy flying from the tip; it cuts every foe on the same line, well beyond the blade (ranged)',T:28,F:9,cost:36,dmg:36,
+  fn:(p,t,m,S)=>{if(t===S.F-1)stepFwd(p,4);if(t===S.F){SFX.boom();G.shk=Math.max(G.shk,5);arcFx(p,-2.1,.9,84,'#dfe8ff',24,9,50,10);pshot(p,{k:'swave',sp:11,range:440,dmg:S.dmg*m,kb:8,up:4,heavy:1,pierce:1,col:'#fff',sz:1.8})}},
+  an:(p,t,S)=>t<=S.F?['atk0',t/S.F*.69]:['atk0',.69+(t-S.F)/(S.T-S.F)*.3]},
+ e4:{n:'오러 블레이드',en:'Aura Blade',d:'Aura Blade: wrap the blade in mana so a glowing edge reaches past the steel. For 9 s every sword hit does +30% damage and reaches +35% farther (buff)',T:26,F:12,cost:38,dmg:0,
+  fn:(p,t,m,S)=>{if(t<S.F&&t%2===0)fx.push({k:'p',x:p.x+p.dir*(10+R()*30),z:p.z,h:p.h+70+R()*70,vx:0,vh:1.2,life:12,col:'#9fe8ff',sz:2+R()*2});
+   if(t===S.F){SFX.magic();p.aura=540+60*(skLv(p,'e')-1);ring(p.x,p.z,p.h+60,'#7fdfff',150);sparks(p.x,p.z,p.h+80,24,'#dffbff',6);lnFx(p,-4,96,26,172,'#bff3ff',14,14);txt(p.x,p.z,p.h+140,'Aura Blade!',1,'#9fe8ff')}},
+  an:(p,t,S)=>t<=S.F?['atk0',t/S.F*.22]:['atk0',.22+(t-S.F)/(S.T-S.F)*.2]},
+ r1:{n:'회오리베기',en:'Whirlwind',d:'Whirlwind: sword out level, spin like a top; the circle of cuts hits foes closing in from the front and the back at once (melee ultimate)',T:72,F:4,cost:70,dmg:15,fn:(p,t,m,S)=>{p.inv=Math.max(p.inv,3);p.ww=t<64?t:0;if(t===1){ring(p.x,p.z,6,'#ffe9a8',150);SFX.swing()}
   if(t<64){const a=t*.52;p.dir=Math.cos(a)>=0?1:-1;fx.push({k:'sl',x:p.x,z:p.z,h:p.h+44,a0:a-1,a1:a,r:92,life:4,col:'#ffe9a8',w:7})}
   if(t>=S.F&&t<64){if(t%8===0)dust(p.x,p.z);if(t%12===0)SFX.swing();if(t%4===0){p.hs=new Set();for(const e of foes)if(hittable(e)&&near(e,p.x,p.h+40,125)&&!p.hs.has(e)){p.hs.add(e);hurtFoe(e,S.dmg*m,sgn(e.x-p.x)||p.dir,4,1,t%16===0?1:0)}}
    if(t%2===0){const a=t*.52;fx.push({k:'p',x:p.x+Math.cos(a)*96,z:p.z,h:p.h+40-Math.sin(a)*60,vx:0,vh:0,life:7,col:'#fff',sz:3})}}}},
- r2:{n:'Blade Dance',d:'Spin and throw sword waves in every direction, then a final ring of blades (ranged ultimate)',T:70,F:5,cost:70,dmg:16,fn:(p,t,m,S)=>{p.inv=Math.max(p.inv,3);p.spin=t<60?t:0;if(t%4===0&&t<60)p.dir=-p.dir;
-  if(t>=S.F&&t<50&&t%5===0){const a=t*.9;SFX.swing();pshot(p,{k:'swave',sp:10,range:320,dmg:S.dmg*m,kb:4,pierce:1,ax:Math.cos(a),az:Math.sin(a),col:'#dfe8ff',sz:1})}
-  if(t===56){SFX.boom();G.shk=Math.max(G.shk,10);ring(p.x,p.z,40,'#fff',120);for(let i=0;i<8;i++){const a=i/8*PI*2;pshot(p,{k:'swave',sp:11,range:360,dmg:S.dmg*m*1.4,kb:8,up:4,heavy:1,pierce:1,ax:Math.cos(a),az:Math.sin(a),col:'#fff',sz:1.4})}}}}};
+ r2:{n:'검무',en:'Blade Dance',d:'Blade Dance: cut past the foe’s side, turn and slash the one behind up into the air, then drive forward in one long lunge; footwork and blade flow like a dance (mobile ultimate)',T:66,F:4,cost:70,dmg:30,
+  fn:(p,t,m,S)=>{p.inv=Math.max(p.inv,3);
+   if(t>=1&&t<=14){stepFwd(p,7);if(t%2===0)ghost(p);if(t===4){SFX.swing();arcFx(p,-1.0,1.0,70,'#fff1c4',20,9,50,12)}if(t>=4)melee(p,{x0:-40,x1:100,lane:40,dmg:S.dmg*m,kb:2,up:0,heavy:0})}
+   if(t===16){p.dir=-p.dir;p.hs=new Set();dust(p.x,p.z,p.h)}
+   if(t===19){SFX.swing();arcFx(p,1.1,-1.5,76,'#fff',23,10,50,12);melee(p,{x0:-20,x1:124,lane:52,dmg:S.dmg*m*1.2,kb:6,up:11,heavy:0})}
+   if(t===30){p.dir=-p.dir;p.hs=new Set();dust(p.x,p.z,p.h);SFX.swing()}
+   if(t>=32&&t<=44){stepFwd(p,10);if(t%2===0)ghost(p);if(t===34)lnFx(p,6,52,150,52,'#fff',20,12);if(t%3===1)fx.push({k:'p',ln:1,x:p.x-p.dir*30,z:p.z,h:p.h+30+R()*60,vx:-p.dir*8,vh:0,life:6,col:'rgba(255,255,255,.7)',sz:2});melee(p,{x0:-10,x1:140,lane:36,dmg:S.dmg*m*1.6,kb:14,up:6,heavy:1})}
+   if(t===44){G.shk=Math.max(G.shk,12);ring(p.x+p.dir*80,p.z,p.h+50,'#fff',120)}},
+  an:(p,t,S)=>t<16?['atk1',t<4?t/4*.72:.72+(t-4)/12*.2]:t<19?['atk1',.4,{rot:-.2}]:t<30?['atk1',.72+(t-19)/11*.2,{rot:-.45}]:t<34?['atk1',(t-30)/4*.72,{rot:.15}]:t<=44?['atk1',.72+(t-34)/10*.1,{rot:.3}]:['atk1',.82+(t-44)/(S.T-44)*.15]}};
 /* Sorcerer tree: left = fire, right = ice. Basic attack is the staff; these are the spells. */
 const SKS={q:{n:'Magic Arrow',d:'A quick arcane arrow that bends toward the nearest foe',T:18,F:6,cost:12,dmg:16,fn:(p,t,m,S)=>{if(t===S.F){SFX.magic();pshot(p,{k:'arrow',sp:14,range:440,dmg:S.dmg*m,kb:2,col:'#c9b6ff',sz:1,home:1})}}},
  w1:{n:'Fireball',d:'A fireball that bursts on impact and burns foes nearby (fire)',T:24,F:8,cost:28,dmg:26,fn:(p,t,m,S)=>{if(t===S.F){SFX.magic();pshot(p,{k:'fireb',sp:9,range:380,dmg:S.dmg*m,kb:6,up:3,splash:70,col:'#ff8a3a',sz:1,home:1})}}},
@@ -372,7 +402,7 @@ function txt(x,z,h,s,big,col){fx.push({k:'t',x,z,h,s:String(s),big,col:col||(big
 function dust(x,z,h){h=h||0;for(let i=0;i<6;i++)fx.push({k:'p',x:x+(R()-.5)*30,z,h:h+2,vx:(R()-.5)*3,vh:R()*1.5,life:20,col:'rgba(220,200,170,.7)',sz:4+R()*4})}
 
 /* ---------- combat ---------- */
-function hurtFoe(e,dmg,dir,kb,up,heavy,frz){e.aggro=240;
+function hurtFoe(e,dmg,dir,kb,up,heavy,frz,stun){e.aggro=240;
  if(R()*100<missP(pl.lvl,e.lvl||1,eff(pl,'dex')-pl.d.base.dex)){txt(e.x,e.z,e.h+(e.boss?130:80),'MISS',0,'#bfae9f');e.flash=2;return}
  dmg=Math.round(dmg*strM(pl)*(.9+R()*.2));e.hp-=dmg;e.flash=heavy?9:5;
  G.combo++;G.ct=110;G.maxc=Math.max(G.maxc,G.combo);
@@ -384,11 +414,11 @@ function hurtFoe(e,dmg,dir,kb,up,heavy,frz){e.aggro=240;
  e.dir=-dir;
  if(e.ty==='b'&&!heavy&&e.hp>0&&e.st!=='hurt'&&e.st!=='air'){e.x+=dir*1.5;return}
  if(up||e.ty==='w'||e.h>groundAt(e.x,e.h,1)+.5||e.hp<=0){e.st='air';e.vh=Math.max(up||0,e.h>0?4.5:0,e.hp<=0?6:0,3)*(e.ty==='b'?.75:1);e.vx=dir*Math.max(kb*.45,1.5)}
- else{e.st='hurt';e.tm=heavy?26:15;e.vx=dir*kb}
+ else{e.st='hurt';e.tm=stun||(heavy?26:15);e.vx=dir*kb}
 }
-function melee(p,m){const ax=p.ax!=null?p.ax:p.dir,az=p.az||0;for(const e of foes){if(!hittable(e)||p.hs.has(e))continue;const eh=hitH(e),ex=e.x-p.x,ey=-((e.h+eh*.5)-(p.h+45)),al=ex*ax+ey*az,ac=abs(-ex*az+ey*ax);
+function melee(p,m){if(p.aura>0&&p.d.id==='war')m=Object.assign({},m,{x1:m.x1*1.35,dmg:m.dmg*1.3});const ax=p.ax!=null?p.ax:p.dir,az=p.az||0;for(const e of foes){if(!hittable(e)||p.hs.has(e))continue;const eh=hitH(e),ex=e.x-p.x,ey=-((e.h+eh*.5)-(p.h+45)),al=ex*ax+ey*az,ac=abs(-ex*az+ey*ax);
  if(al<(m.x0!=null?m.x0:-e.w*.6)||al>m.x1+(az?eh*.5:e.w*.5))continue;if(ac>(m.lane||22)+(az?e.w*.6:eh*.5)+16)continue;
- p.hs.add(e);hurtFoe(e,m.dmg,sgn(ax)||p.dir,m.kb,m.up,m.heavy)}}
+ p.hs.add(e);hurtFoe(e,m.dmg,sgn(ax)||p.dir,m.kb,m.up,m.heavy,0,m.stun)}}
 /* nudge the aim toward the best foe inside a cone (nearest, favouring small angle). Aim vectors are screen-space: x right, az down */
 function aimAssist(p,ax,az,cone,rng){let best=null,bs=1e9;for(const e of foes){if(!hittable(e))continue;const dx=e.x-p.x,dy=-((e.h+hitH(e)*.5)-(p.h+45)),D=Math.hypot(dx,dy);if(D<4||D>rng)continue;const ux=dx/D,uy=dy/D,ang=Math.acos(cl(ux*ax+uy*az,-1,1));if(ang>cone)continue;const sc=ang+D/rng*.5;if(sc<bs){bs=sc;best=[ux,uy]}}return best}
 function setAim(p,mx){let ax,az=0;if(mx)p.dir=sgn(mx);ax=p.dir;if(K.u){ax=0;az=-1}else if(K.d&&!p.gnd){ax=0;az=1}
@@ -415,7 +445,7 @@ function upPS(s){s.t++;const k=s.k;
 function drawPS(s,x,y,k){const t=G.tick;
  if(s.k==='arrow'||s.k==='swave'||s.k==='aura'){ctx.save();ctx.translate(x,y);ctx.rotate(s.ang);const z=s.sz||1;
   if(s.k==='arrow'){ctx.globalAlpha=.4;ell(-14*k,0,16*k,4*k,s.col);ctx.globalAlpha=1;poly('#fff',[14*k,0,-6*k,-4*k,-6*k,4*k]);poly(s.col,[8*k,0,-14*k,-2*k,-14*k,2*k])}
-  else if(s.k==='swave'){ctx.globalAlpha=Math.min(1,s.life/10);ctx.lineWidth=4*z;ctx.strokeStyle=s.col;ctx.beginPath();ctx.arc(-22*k*z,0,30*k*z,-1.1,1.1);ctx.stroke();ctx.lineWidth=2*z;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(-24*k*z,0,30*k*z,-.8,.8);ctx.stroke()}
+  else if(s.k==='swave'){ctx.globalAlpha=Math.min(1,s.life/10)*.9;ctx.fillStyle=s.col;ctx.beginPath();ctx.arc(-22*k*z,0,32*k*z,-1.25,1.25);ctx.arc(-34*k*z,0,30*k*z,1.05,-1.05,true);ctx.closePath();ctx.fill();ctx.globalAlpha=Math.min(1,s.life/10);ctx.lineWidth=2*z;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(-22*k*z,0,32*k*z,-1.1,1.1);ctx.stroke();ctx.globalAlpha=Math.min(1,s.life/10)*.35;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-26*k*z,0,26*k*z,-.9,.9);ctx.arc(-34*k*z,0,26*k*z,.75,-.75,true);ctx.closePath();ctx.fill()}
   else{ctx.globalAlpha=.9;poly(s.col,[20*k,0,-10*k,-7*k,-4*k,0,-10*k,7*k]);poly('#fff',[14*k,0,-6*k,-3*k,-6*k,3*k])}
   ctx.restore();ctx.globalAlpha=1;return}
  if(s.k==='fireb'){ctx.globalAlpha=.35;circ(x-s.vx*1.5,y+(s.vh||0)*1.5,13*k,'#ff6a2a');ctx.globalAlpha=1;circ(x,y,11*k+Math.sin(t*.6)*2,'#ff8a3a');circ(x,y,6*k,'#ffe27a');return}
@@ -436,7 +466,7 @@ function killBoss(e){e.hp=0;e.st='dead';e.tm=260;gainXP(FT.B.xp);dropLoot(e);G.h
 
 /* ---------- player ---------- */
 function startAtk(p,i,mx){p.st='atk';p.ci=i;p.t=0;p.q=0;p.hs=new Set();setAim(p,mx)}
-function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,30,p.form.col,120);sparks(p.x,p.z,40,16,p.form.col,5);p.form=null;p.ci=0}if(p.inv>0)p.inv--;if(p.st!=='dead')p.mp=Math.min(mmp(p),p.mp+d.reg);if(p.dcd>0)p.dcd--;if(p.dsh>0)p.dsh--;for(const k in p.cds)if(p.cds[k]>0)p.cds[k]--;
+function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,30,p.form.col,120);sparks(p.x,p.z,40,16,p.form.col,5);p.form=null;p.ci=0}if(p.inv>0)p.inv--;if(p.aura>0)p.aura--;if(p.st!=='dead')p.mp=Math.min(mmp(p),p.mp+d.reg);if(p.dcd>0)p.dcd--;if(p.dsh>0)p.dsh--;for(const k in p.cds)if(p.cds[k]>0)p.cds[k]--;
  let mx=(K.r?1:0)-(K.l?1:0),mz=(K.d?1:0)-(K.u?1:0);
  /* ladders: Up grabs a ladder above you, Down grabs one below (also from the platform at its top) */
  if(p.st==='climb'){const L=p.lad;if(!L||abs(p.x-L.x)>22){p.st='idle';p.lad=null}else{p.x+=(L.x-p.x)*.3;const dy=(K.u?1:0)-(K.d?1:0);p.h=cl(p.h+dy*2.6,L.y0,L.y1);p.vh=0;p.gnd=0;if(dy)p.an++;
@@ -454,7 +484,7 @@ function upPl(){const p=pl,d=p.d;p.an++;if(p.form&&--p.form.t<=0){ring(p.x,p.z,3
  if(p.st==='atk'){const m=(p.form?p.form.combo:d.combo)[p.ci];p.t++;
   if(B.a>0&&p.ci<2&&p.t>2){B.a=0;p.q=1}
   if(p.t<=m.s&&!m.bolt&&!m.blast&&p.gnd){const k=m.heavy?1.6:.8;if(walkH(p.x+p.dir*k,p.h))p.x+=p.dir*k}
-  if(p.t===m.s+1){SFX.swing();
+  if(p.t===m.s+1){SFX.swing();if(p.aura>0&&d.id==='war'){const AA=[[-2.2,.6],[.6,-2.2],[-2.6,.9]][p.ci]||[-2.2,.6];arcFx(p,AA[0]+.3,AA[1]+.3,m.x1*.65,'#9fe8ff',20,9,50,12)}
    if(m.bolt){const q=aim(p,.5,.62);shots.push({k:'bolt',x:q.x,z:p.z,h:q.h,vx:p.dir*11,life:48,dmg:m.dmg,kb:m.kb,f:1,hs:new Set()});SFX.magic()}
    if(m.blast)shots.push({k:'blast',x:p.x+(p.ax!=null?p.ax:p.dir)*m.blast,z:p.z+(p.az||0)*m.blast,h:0,vx:0,life:16,m,dir:p.dir,f:1})}
   if(p.t>m.s&&p.t<=m.s+m.a&&m.x1){if(p.form){const f=p.form,mm=Object.assign({},m,{dmg:m.dmg*f.mul});if(f.dash&&p.t===m.s+1){for(let i=0;i<f.dash;i++)if(walkH(p.x+p.dir*4,p.h))p.x+=p.dir*4}melee(p,mm)}else melee(p,m)}
@@ -751,7 +781,7 @@ function heroAnim(p){const d=p.d,set=SPR[d.id],A=set.anims,o={};let a,prog=0;
   case 'jatk':{a=A.atk1||A.atk0||A.jump;const h=a.hit||.6;prog=p.t<8?(p.t/8)*h:Math.min(.95,h+((p.t-8)/10)*(.95-h));break}
   case 'jump':{a=A.jump;const n=a?a.n:21;let i;if(p.vh>7)i=Math.min(6,Math.floor((10.5-p.vh)*2));else if(p.vh>-6.5)i=7;else i=p.vh>-8?17:18;prog=(i+.5)/n;break}
   case 'land':{a=A.jump;const n=a?a.n:21;prog=((p.t<3?19:20)+.5)/n;break}
-  case 'skill':{a=A.skill;if(p.ww&&A.atk1){a=A.atk1;prog=(a.hit||.55)+.04;o.rot=Math.sin(p.ww*.52)*.1;break}let S2=p.sk?skOf(p,p.sk):null;if(S2&&!S2.T)S2=null;if(p.spin)o.rot=Math.sin(p.spin*.8)*.2;const T=S2?S2.T:d.id==='war'?30:d.id==='sor'?36:d.id==='sum'?36:34,fire=S2?S2.F:d.id==='war'?12:d.id==='sor'?16:d.id==='sum'?14:4,h=a?a.hit||.4:.4;prog=p.t<=fire?(p.t/fire)*h:h+((p.t-fire)/(T-fire))*(1-h);break}
+  case 'skill':{a=A.skill;{const S3=p.sk?skOf(p,p.sk):null;if(S3&&S3.an){const r=S3.an(p,p.t,S3);if(r){a=A[r[0]]||a;prog=Math.max(0,Math.min(.98,r[1]));if(r[2])Object.assign(o,r[2]);if(p.ga!=null)o.alpha=p.ga;break}}}if(p.ww&&A.atk1){a=A.atk1;prog=(a.hit||.55)+.04;o.rot=Math.sin(p.ww*.52)*.1;break}let S2=p.sk?skOf(p,p.sk):null;if(S2&&!S2.T)S2=null;if(p.spin)o.rot=Math.sin(p.spin*.8)*.2;const T=S2?S2.T:d.id==='war'?30:d.id==='sor'?36:d.id==='sum'?36:34,fire=S2?S2.F:d.id==='war'?12:d.id==='sor'?16:d.id==='sum'?14:4,h=a?a.hit||.4:.4;prog=p.t<=fire?(p.t/fire)*h:h+((p.t-fire)/(T-fire))*(1-h);break}
   case 'climb':if(A.climb){a=A.climb;prog=loopProg(a,p.an)}else{a=A.walk||A.idle;prog=loopProg(a,p.an*.7);o.rot=-.12}break;
   case 'dash':{a=A.jump||A.walk||A.idle;const n=a?a.n:21;prog=A.jump?7.5/n:loopProg(a,6);o.rot=.3;if(p.ga!=null)o.alpha=p.ga;break}
   case 'crouch':if(A.crouch){a=A.crouch;prog=0}else{a=A.idle;prog=loopProg(a,G.tick);o.sq=1-.34*Math.min(1,(p.cr||0)/5)}break;
@@ -765,6 +795,7 @@ function drawHero2(p){const set=SPR[p.d.id],x=p.x-G.cam,y=sy(p.z,p.h),s=sc(p.z)/
  if(!set||!set.anims.idle){drawHero(p.d,x,y,sc(p.z),heroPose(p));return}
  const [a,prog,o]=heroAnim(p);
  if(p.form){const f=p.form;ctx.globalAlpha=.45;ctx.strokeStyle=f.col;ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,sy(p.z,p.h),30*f.sc,12*f.sc,0,0,PI*2);ctx.stroke();ctx.globalAlpha=1;ctx.save();ctx.filter=f.filter;drawFrame(set,a,prog,x,y,s*f.sc,p.dir,o);ctx.restore();if(f.t<120&&G.tick%10<5){ctx.globalAlpha=.5;ctx.save();ctx.filter='none';drawFrame(set,a,prog,x,y,s,p.dir,o);ctx.restore();ctx.globalAlpha=1}return}
+ if(p.aura>0&&!p.ga){ctx.save();ctx.filter='drop-shadow(0 0 '+(6+Math.sin(G.tick*.3)*2)+'px #6fe3ff)';drawFrame(set,a,prog,x,y,s,p.dir,o);ctx.restore();if(G.tick%3===0)fx.push({k:'p',x:p.x+p.dir*(20+R()*40),z:p.z,h:p.h+50+R()*70,vx:0,vh:.8,life:10,col:'#9fe8ff',sz:1.5+R()*1.5});return}
  drawFrame(set,a,prog,x,y,s,p.dir,o)}
 function portrait(d){const set=SPR[d.id];ctx.save();ctx.beginPath();ctx.arc(48,49,25,0,PI*2);ctx.clip();circ(48,49,25,d.body);
  if(set&&set.anims.idle){const a=set.anims.idle,f=a.f[0],k=58/a.h;if(f.sx!=null)ctx.drawImage(f.bm,f.sx,f.sy,f.w,f.h,48-(a.cx-f.x)*k,20+(f.y-(a.gy-a.h))*k,f.w*k,f.h*k);else ctx.drawImage(f.bm,48-(a.cx-f.x)*k,20+(f.y-(a.gy-a.h))*k,f.w*k,f.h*k)}
@@ -839,6 +870,8 @@ function render(){ctx.save();ctx.clearRect(0,0,W,H);
  for(const f of fx){const x=f.x-cam,y=sy(f.z,f.h);
   if(f.k==='p'){ctx.globalAlpha=Math.min(1,f.life/12);if(f.ln){ctx.strokeStyle=f.col;ctx.lineWidth=f.sz;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+f.vx*3,y);ctx.stroke()}else circ(x,y,f.sz,f.col)}
   else if(f.k==='r'){ctx.globalAlpha=f.life/18;ctx.strokeStyle=f.col;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,y,f.r,f.r*.45,0,0,PI*2);ctx.stroke()}
+  else if(f.k==='arc'||f.k==='ln'){const pr=1-f.life/f.T,hd=f.inst?1:Math.min(1,pr*2.4),tl=0,fa=Math.pow(1-pr,1.3);if(hd>tl+.01){const N=14,A=[],B=[];for(let i=0;i<=N;i++){const u=tl+(hd-tl)*i/N,q=(u-tl)/(hd-tl),wd=f.w*Math.pow(Math.sin(q*PI),.6);let px,py,nx,ny;if(f.k==='arc'){const a=f.a0+(f.a1-f.a0)*u;nx=Math.cos(a);ny=Math.sin(a);px=x+nx*f.r;py=y+ny*f.r}else{const dx=f.x1-f.x0,dy=f.y1-f.y0,L=Math.hypot(dx,dy)||1;nx=-dy/L;ny=dx/L;px=x+f.x0+dx*u;py=y+f.y0+dy*u}A.push([px+nx*wd*.75,py+ny*wd*.75]);B.push([px-nx*wd*.25,py-ny*wd*.25])}
+   ctx.globalAlpha=fa*.9;ctx.fillStyle=f.col;ctx.beginPath();ctx.moveTo(A[0][0],A[0][1]);for(const q of A)ctx.lineTo(q[0],q[1]);for(let i=B.length-1;i>=0;i--)ctx.lineTo(B[i][0],B[i][1]);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(255,110,30,.9)';ctx.lineWidth=1.5;ctx.stroke();ctx.globalAlpha=fa;ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<A.length;i++){const q=[(A[i][0]*.4+B[i][0]*.6),(A[i][1]*.4+B[i][1]*.6)];i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke()}}
   else if(f.k==='sl'){ctx.globalAlpha=Math.min(1,f.life/6);ctx.strokeStyle=f.col;ctx.lineWidth=f.w||5;ctx.lineCap='round';ctx.beginPath();ctx.arc(x,y,f.r,f.a0,f.a1);ctx.stroke();ctx.lineCap='butt'}
   else if(f.k==='t'){ctx.globalAlpha=Math.min(1,f.life/14);ctx.font=(f.big?'34px ':'20px ')+FT1;ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#1a0e10';ctx.strokeText(f.s,x,y);ctx.fillStyle=f.col;ctx.fillText(f.s,x,y)}
   ctx.globalAlpha=1}
@@ -870,6 +903,7 @@ function hud(){const p=pl,d=p.d,S=G.S;
  ctx.font='12px '+FT2;ctx.fillStyle='#fff';ctx.textAlign='right';ctx.fillText(Math.ceil(p.hp)+' / '+mhp(p),312,51);
  ctx.textAlign='left';ctx.font='12px '+FT2;ctx.fillStyle='#e8dccf';ctx.fillText('Lv '+p.lvl+(p.pts||p.sp?'  ·  S: '+(p.pts+p.sp)+' points to spend':''),84,80);bar(230,73,86,6,p.lvl>=LMAX?1:p.xp/XPN(p.lvl),'#9fe3ff','#1a2a3a');
  if(G.nomp){ctx.fillStyle='#ff8a7a';ctx.font='13px '+FT1;ctx.textAlign='center';ctx.fillText('Not enough MP',W/2,H-72)}
+ if(p.aura>0){const x=14,y=H-78;rr(x,y,206,12,5,'rgba(18,10,12,.7)');ctx.fillStyle='#6fe3ff';ctx.fillRect(x+2,y+2,202*p.aura/(540+60*(skLv(p,'e')-1)),8);ctx.fillStyle='#fff';ctx.font='9px '+FT2;ctx.textAlign='left';ctx.fillText('Aura Blade',x+4,y+10)}
  /* skill bar */
  [['q',kn('q')],['w',kn('w')],['e',kn('e')],['r',kn('rr')]].forEach(([k,lab],i)=>{const x=14+i*52,y=H-62;const S2=skOf(p,k),lv=skLv(p,k),on=lv>0&&S2,cd=p.cds[k]||0;rr(x,y,46,46,9,on?'rgba(18,10,12,.82)':'rgba(18,10,12,.45)');
   if(on){const name=k==='q'?d.sk:S2.n,c=skCost(p,k);ctx.globalAlpha=p.mp>=c&&!cd?1:.4;ctx.fillStyle=k==='r'?'#ffd36b':d.acc==='#f4e3b0'?'#ffb347':d.acc;ctx.font='18px '+FT1;ctx.textAlign='center';ctx.fillText(lab,x+23,y+22);ctx.font='10px '+FT2;ctx.fillStyle='#e8dccf';ctx.fillText(c+' MP',x+23,y+38);ctx.globalAlpha=1;if(cd){ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,46,46*cd/(k==='r'?600:90))}ctx.fillStyle='#fff';ctx.font='9px '+FT2;ctx.textAlign='left';ctx.fillText('Lv'+lv,x+4,y+10)}
@@ -942,7 +976,7 @@ function drawTree(p,d){
  ctx.strokeStyle='#3a2a2f';ctx.lineWidth=3;const ln=(a,b)=>{ctx.beginPath();ctx.moveTo(NX(a),NY(a));ctx.lineTo(NX(b),NY(b));ctx.stroke()};for(const [a,b] of EDGES)ln(NODES[a],NODES[b]);
  for(const n of NODES){const st=nodeState(p,n),x=NX(n),y=NY(n),S2=n.k==='q'?{n:d.sk,d:(TBL(p).q||{}).d||d.desc}:TBL(p)[n.k+n.o],lv=st==='own'?skLv(p,n.k):0;
   rr(x-44,y-30,88,60,12,st==='own'?'#3a2026':st==='open'?'#2a2a1a':'#17100f');ctx.strokeStyle=st==='own'?'#ff6a3d':st==='open'?'#ffd36b':'#3a2a2f';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-44,y-30,88,60,12);ctx.stroke();
-  ctx.fillStyle=st==='lock'||st==='off'?'#6d5b55':'#fff';ctx.font='16px '+FT1;ctx.fillText(n.k.toUpperCase()+(lv?' · Lv'+lv:''),x,y-8);ctx.font='10px '+FT2;ctx.fillStyle=st==='lock'||st==='off'?'#6d5b55':'#e8dccf';ctx.fillText(S2.n,x,y+8);
+  ctx.fillStyle=st==='lock'||st==='off'?'#6d5b55':'#fff';ctx.font='16px '+FT1;ctx.fillText(n.k.toUpperCase()+(lv?' · Lv'+lv:''),x,y-8);ctx.font='10px '+FT2;ctx.fillStyle=st==='lock'||st==='off'?'#6d5b55':'#e8dccf';{const nm=S2.en?S2.en+' '+S2.n:S2.n;if(ctx.measureText(nm).width>84)ctx.font='8px '+FT2;ctx.fillText(nm,x,y+8)}
   ctx.fillStyle='#bfae9f';ctx.font='9px '+FT2;ctx.fillText(st==='lock'?(n.pw&&!p.pick.w?'needs a W skill':n.k==='r'&&!p.pick.e?'needs an E skill':'unlocks at Lv '+UNL[n.k]):st==='open'?'click to learn (1 pt)':st==='own'?(lv>=5?'max':'click: +1 level (1 pt)'):'not chosen',x,y+22)}
  ctx.font='11px '+FT2;ctx.fillStyle='#bfae9f';ctx.fillText('Left side and right side are separate paths: W picks the path, E and R follow it · Q/W/E/R keys upgrade a learned skill · Esc or S closes',480,462);
  const hov=NODES.find(n=>G.mx!=null&&abs(G.mx-NX(n))<46&&abs(G.my-NY(n))<30);if(hov){const S2=hov.k==='q'?{d:(TBL(p).q||{}).d||d.desc}:TBL(p)[hov.k+hov.o];ctx.fillStyle='#e8dccf';ctx.font='12px '+FT2;ctx.fillText(S2.d||'',480,480)}}
@@ -1019,7 +1053,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyV'&&!e.repeat)FLIP=-FLIP});
 let last=performance.now(),acc=0;
 function frame(ts){requestAnimationFrame(frame);acc+=Math.min(100,ts-last);last=ts;let n=0;while(acc>=1000/60&&n<5){acc-=1000/60;step();n++;for(const k in P)delete P[k]}render()}
 requestAnimationFrame(frame);
-window.__G={DOOR,HALL,enterHall,leaveHall,get shots(){return shots},MAPS,walk,walkH,groundAt,floorHit,wallAt,ladderAt,get SOL(){return SOL},get LAD(){return LAD},get LVL(){return LVL},mkLevel,inPlay,setAim,aimAssist,near,hitH,phys,SKW,SKS,SKM,SKU,TBL,nodeState,get pets(){return pets},FORMS,shapeshift,spawnPet,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
+window.__G={DOOR,HALL,enterHall,leaveHall,get shots(){return shots},get fx(){return fx},MAPS,walk,walkH,groundAt,floorHit,wallAt,ladderAt,get SOL(){return SOL},get LAD(){return LAD},get LVL(){return LVL},mkLevel,inPlay,setAim,aimAssist,near,hitH,phys,SKW,SKS,SKM,SKU,TBL,nodeState,get pets(){return pets},FORMS,shapeshift,spawnPet,get MW(){return MW},get FD(){return FD},get drops(){return drops},derived,derivedWith,bagEquip,unequip,BAGN,ITEMS,rollItem,mkItem,WT,RAR,BIND,kn,TUT,tutStart,giveItem,eff,eqB,DCD,G,startStage,get pl(){return pl},get foes(){return foes},step,K,P,startGame,gainXP,mkFoe,usePot,nodeAct,NODES,addStat,SK,skOf,missP};
 }
 </script>
 </body>
