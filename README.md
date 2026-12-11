@@ -21,7 +21,16 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.12.2 — Boss music
+## What's new in v0.13.0 — Boss phase 2 and skills
+- The Goblin Chief now hurls spinning hand axes from range, on top of his swing and charge.
+- Beat him once and he rises again: his life refills (and grows), he becomes bigger, fiery and faster, and gains two area attacks: a leap slam onto your spot (watch the target ring) and a flame stomp that sends fire along the ground both ways (jump over it). He also throws two axes at a time and calls a second warband at half life.
+- The boss life bar is green, turns orange at half, and flashes red when he is nearly done.
+- Falling in the water puts you back further from the edge, so you are not knocked straight back in.
+- Jumps are a little higher and longer.
+- A fallen villager now lies down as himself instead of turning into a different figure.
+- The next wave of monsters arrives much sooner after you clear one, and monsters within a wave spawn faster.
+
+## v0.12.2 — Boss music
 - "Dusk at the Village Edge" now plays on the Goblin chief's camp, starting from the beginning each time you enter, with a short crossfade from the field music.
 - "Sunrise Determination" keeps playing on every other stage.
 - M still turns all music on or off (remembered between visits).
