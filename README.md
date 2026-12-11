@@ -21,7 +21,13 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.13.2 — T for status, burning and frozen looks
+## What's new in v0.13.3 — No more drowning, bigger Icewall
+- Monsters no longer fall into the water. The moment one steps or is knocked over a gap it is set down on the nearest bank (knocked down for a moment), so nothing vanishes into the river.
+- A monster killed while over the water now dies on the bank and still gives its XP and loot.
+- Icewall is now a human-height wall of ice crystals with drifting frost, instead of a low strip of spikes. Its hit box grew to match.
+- The HUD's "points to spend" hint names the status key (T) instead of S.
+
+## v0.13.2 — T for status, burning and frozen looks
 - The status window now opens with T (S is free). A saved S binding is moved to T automatically.
 - Burning: fire attacks (Fireball, Firewall, Meteor, the Fire Spirit) now set foes alight. Flames lick up the body, embers rise, and the fire deals small damage over time. Ice puts the fire out.
 - Frozen: a frozen foe is cased in a jagged ice crystal with frost spikes at its feet and a blue tint, instead of a translucent box.
