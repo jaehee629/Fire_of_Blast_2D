@@ -13,7 +13,7 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - G: dodge / slide (10 s cooldown)
 - Q / W / E / R: skills
 - 1-4: potions
-- S: status window
+- T: status window
 - Enter: confirm / talk
 - Esc: pause
 - K: key settings (every key can be rebound; settings are saved in the browser)
@@ -21,7 +21,12 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.13.1 — Mage polish, boss arena, animal forms
+## What's new in v0.13.2 — T for status, burning and frozen looks
+- The status window now opens with T (S is free). A saved S binding is moved to T automatically.
+- Burning: fire attacks (Fireball, Firewall, Meteor, the Fire Spirit) now set foes alight. Flames lick up the body, embers rise, and the fire deals small damage over time. Ice puts the fire out.
+- Frozen: a frozen foe is cased in a jagged ice crystal with frost spikes at its feet and a blue tint, instead of a translucent box.
+
+## v0.13.1 — Mage polish, boss arena, animal forms
 - Sorcerer jumps higher and farther.
 - Sorcerer and Summoner damage now scales with Energy instead of Strength (+5% per point).
 - Flashier spells: cast flash, flame-tailed Fireball, crystal Ice Ball, bigger bursts.
