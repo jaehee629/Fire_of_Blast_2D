@@ -21,7 +21,12 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.12.0 — Stage polish
+## What's new in v0.12.1 — Background music
+- "Sunrise Determination" plays as looping background music, embedded in the single file like the art (the file grew to about 18 MB).
+- Browsers block autoplay, so the music starts on your first key press or click.
+- Press M to turn the music off or on. The choice is remembered between sessions.
+
+## v0.12.0 — Stage polish
 - Villager: the treasure villager is never placed on a boulder any more. She starts out of sight and runs in from the right calling for help when the hero gets close, then strolls, pauses, and only breaks into a run when a monster is near, with speed easing in and out.
 - Monsters no longer fall into the river: a walking monster turns back at the water's edge, and knocked-back monsters slide to the edge and stop.
 - Three times the enemies: every wave on every map has 3× the original enemies, with up to 9 on screen at once (6 on the boss stage). The Goblin Chief remains a single boss.
