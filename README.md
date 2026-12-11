@@ -21,7 +21,16 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.13.0 — Boss phase 2 and skills
+## What's new in v0.13.1 — Mage polish, boss arena, animal forms
+- Sorcerer jumps higher and farther.
+- Sorcerer and Summoner damage now scales with Energy instead of Strength (+5% per point).
+- Flashier spells: cast flash, flame-tailed Fireball, crystal Ice Ball, bigger bursts.
+- The boss arena is open ground with no upper platforms, so you can attack the chief right away.
+- Skill-shaped range markers replace the plain circles: a cracked impact zone for the chief's leap slam, flame lanes for his stomp, a scorched crater for Meteor, a frost crystal for Icestorm.
+- Summoner's Wolf, Bear, Panther and Primal Beast forms now draw a real animal instead of a tinted hero.
+- Monsters never drown any more; one that falls in the water climbs out on the nearest bank.
+
+## v0.13.0 — Boss phase 2 and skills
 - The Goblin Chief now hurls spinning hand axes from range, on top of his swing and charge.
 - Beat him once and he rises again: his life refills (and grows), he becomes bigger, fiery and faster, and gains two area attacks: a leap slam onto your spot (watch the target ring) and a flame stomp that sends fire along the ground both ways (jump over it). He also throws two axes at a time and calls a second warband at half life.
 - The boss life bar is green, turns orange at half, and flashes red when he is nearly done.
