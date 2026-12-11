@@ -21,7 +21,12 @@ A side-scrolling 2D action platformer in a single HTML file: open `index.html` i
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.12.1 — Background music
+## What's new in v0.12.2 — Boss music
+- "Dusk at the Village Edge" now plays on the Goblin chief's camp, starting from the beginning each time you enter, with a short crossfade from the field music.
+- "Sunrise Determination" keeps playing on every other stage.
+- M still turns all music on or off (remembered between visits).
+
+## v0.12.1 — Background music
 - "Sunrise Determination" plays as looping background music, embedded in the single file like the art (the file grew to about 18 MB).
 - Browsers block autoplay, so the music starts on your first key press or click.
 - Press M to turn the music off or on. The choice is remembered between sessions.
