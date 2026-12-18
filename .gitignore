@@ -1,0 +1,4 @@
+.patch_*.py
+.build-*.html
+.s2bg.json
+.s2/

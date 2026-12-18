@@ -5,23 +5,197 @@
 A side-scrolling 2D action platformer in a single HTML file: open `index.html` in a browser, or play it on GitHub Pages if Pages is enabled.
 
 ## Controls
-- ← / →: move (double-tap to dash)
+- ← / →: move on the ground (double-tap to dash, ground only). Your jump direction is set at take-off; the arrows do nothing in the air
 - ↑ / ↓: climb ladders (hold ↑ to attack or cast upward)
-- ↓ on the ground: crouch (↓ + Space drops down through a wooden plank)
+- ↓ on the ground: crouch (↓ + Space drops down through a wooden plank, ↓ + F is a low thrust)
 - F: attack (press 3 times for the combo)
 - Space: jump (press F in the air for the jump attack)
-- G: dodge / slide (10 s cooldown)
 - Q / W / E / R: skills
 - 1-4: potions
 - T: status window
 - Enter: confirm / talk
 - Esc: pause
 - K: key settings (every key can be rebound; settings are saved in the browser)
-- Backspace: skip the tutorial
+- F1 (or Backspace): close the tutorial
 - Tab: switch Status / Skills tab
 - The mouse works only in menus and the status window
 
-## What's new in v0.13.3 — No more drowning, bigger Icewall
+## What's new in v0.19.6 — Village, Troll boss, world map, music, saves
+- Stage 1 monsters drop gold.
+- Village hub Emberwick between Stage 1 and Stage 2:
+  - Weapon shop and jeweler with buy and sell, plus a gear compare panel.
+  - Church: potions and a blessing.
+  - Inn: rest, and 3 save slots.
+  - Hidden market with 6 mini-games: coin flip, high/low dice, flame slots, shell game, wheel of fortune, high card.
+  - All village art, and the Stage 2 monster and boss art, was made on Higgsfield.
+- Stage 2, six areas, with Venom Spider, Werewolf, Cursed and Elder Tree Spirit, Gargoyle, Rock Golem, Ogre and Black Knight.
+- New Stage 2 boss, the Troll, with three forms: it heals itself, pounds the ground and throws boulders, and each revival is stronger and faster.
+- Walkable dark world map with fog and branching paths (press N in a stage to open it).
+- Monsters jump water gaps.
+- Music for each boss form and a Stage 2 background track, in the `music\` folder. M or the on-screen button toggles music. The `music\` folder must sit next to `index.html`.
+- Save and load at the inn: three save slots. A save keeps your class, level, stats, skills, gear, bag, potions, gold, the jackpot and your world-map progress. Loading puts you back in Emberwick at the inn door.
+- Continue (L) on the class select screen loads your latest save.
+- Saves live in this browser's storage. Opening the game in another browser, or clearing site data, starts without them.
+- The music button sits at the top right on the class select screen so it no longer covers a card.
+
+## v0.19.5
+- Hidden market games use Higgsfield art: a felt table for each game, gold coins, bone dice, a brass slot cabinet with real reel symbols, wooden cups and a ball, a red-black-gold wheel, and playing cards.
+
+## v0.19.4
+- The world map is now walkable. After a stage's boss, a small figure of your hero stands on the map in the dark. Walk the roads with the arrow keys; the dark lifts around your lantern and along the roads you have walked, so new roads and places appear only when you reach them. Press Enter at a place to go in. You can walk back along roads you know. Places not built yet say so when you reach them.
+
+## v0.19.3
+- Music from Jaehee, in the music/ folder next to index.html (keep the folder with the game):
+  - Goblin Chief: goblin_king_1.mp3 ("The Goblin King's First Form"), then goblin_king_2.mp3 ("Goblin Court March") after he transforms.
+  - Stage 2 areas: stage2_forest.mp3 ("Forest Replies").
+  - Troll: troll_1.mp3 ("The Troll's First Form") in its first form, troll_2.mp3 ("The Shape-Shifting Troll") after the 1st and 2nd revival, troll_3.mp3 ("Threefold Mutation") in the final form.
+  - Stage 1 areas and the village keep the built-in track.
+
+## v0.19.2
+- Sell items: at the weapon shop or the jeweler press ← or → (or click Sell) to switch to selling. Every item in your bag is listed with its price; shops pay 40% of what they charge. The list scrolls when the bag holds more than 8 items. Equipped items are not sold; take one off in the status window first.
+
+## v0.19.1
+- Weapon shop and jeweler: your character panel sits on the left. It shows what you wear in that slot, the item you are looking at, and every stat before and after (damage, strength, dex, energy, life, HP, MP, defense, speed) with the change in green or red.
+- Buying an item equips it at once; the one you wore goes to your bag.
+
+## v0.19.0
+- World map with fog. Stages are places on a branching road (1, 2, 2-1, 2-2, 3, 3-1, 3-2, 3-3, 4, 4-1, 4-2, 5). After a stage's boss you reach a fork and pick a road without knowing where it leads; places you have not been to stay hidden in fog. Press N in a stage to look at the map.
+- Stages 1 and 2 are playable. The other places open as they are built; choosing one now lifts the fog and says it is still being built. Their names are placeholders.
+- Area titles now read "Stage 2 · Area 1" so they don't clash with side-path names like 2-1.
+- Monsters jump over water toward you when they can clear it, and still hop over low blocks. They back off only from gaps too wide to jump.
+- Music button (bottom right, above the potions, and on the class select screen): click to turn music on or off. M still works and the choice is remembered.
+
+## v0.18.0
+- Gold: every monster drops coins (bosses drop a pile that flies to you). Your gold shows under the life bar.
+- Emberwick village sits between Stage 1 and Stage 2 (Higgsfield art). Walk to a door and press Enter:
+  - Weapon shop: a new Weapon slot. Three weapons per class (+10% / +25% / +45% damage and a main stat).
+  - Jeweler: rings and necklaces in Normal, Rare and Unique.
+  - Church: Health, Mana, Elixir and Stone skin potions, and a full-heal blessing.
+  - Inn: rest (full HP and MP), stew, and free rumours about the road ahead.
+  - Hidden market (the dice sign in the alley): coin flip, high or low dice, Flame slots with a growing jackpot, shell game, wheel of fortune, high card. Bets from 10 to 500 gold.
+  - The EXIT at the right end of the village leads to Stage 2-1.
+- Stage 2 boss is now the Troll. It regenerates, eats to heal (a heavy hit breaks the heal), and revives three times. Each form has more life, hits harder, moves faster and adds moves: leap slam (form 2), shockwave stomp and double smash (form 3), boulder rain (final form).
+
+## v0.17.0
+
+Stage 2.
+
+- After the Goblin Chief, "Stage 1 clear" now continues to Stage 2 (Enter), with your level, items and skills kept.
+- Six areas in the order of Jaehee's pictures: 2-1 Valley village, 2-2 Forest ruins, 2-3 Harbor town, 2-4 Swamp village, 2-5 Moonlit forest, 2-6 Thorn Keep (boss arena).
+- New monsters: Venom Spider (lunging bite that poisons: 2 damage every 2/3 s for 4 s, never below 1 HP), Werewolf (fast melee), Cursed Tree Spirit (slow, long reach, doesn't flinch), Gargoyle (flies and spits stone shards), Rock Golem (slow, tough, knocks you down).
+- Mini-bosses keep turning up inside the waves of every area: Ogre and Elder Tree Spirit, with their own life bar, name and an entrance banner.
+- Stage 2 boss: the Black Knight in the Thorn Keep (swing, charge, leap slam, phase 2; calls werewolves, spiders, a golem and a gargoyle at half life).
+- Monster damage grows 5% per area level above 6.
+- Realistic Higgsfield sprites for all eight (atlas keys mp, mv, me, my, mr, mO, mT, mK) from the art thread are included; a monster without its own sprites would fall back to a tinted Stage 1 monster.
+
+## v0.16.9
+
+- Monsters no longer tumble into the water: they sense the edge a body-width ahead and back away at once, and hits, knock-ups, the chief's stagger push and his charge all stop at the water's edge.
+- A monster that still ends up in the water climbs out on its feet and walks away from the edge instead of lying down.
+
+## v0.16.8 — Martial Artist punch, punch, kick
+
+- The Martial Artist's basic combo is redrawn with new Higgsfield sprites: a straight left jab, a right cross, and a tall standing roundhouse kick as the finisher. He stays upright through the whole combo; the old spinning back kick and the crouching finish are gone.
+
+## v0.16.7
+
+- Martial Artist basic combo is now punch, punch, then a standing roundhouse kick as the heavy finisher (was jab, kick, uppercut). The matching upright sprite frames come from the art thread.
+
+## v0.16.6
+
+- Sorceress and Summoner skill cooldowns are now fixed: Q 5 s, W 10 s, E 20 s, R 30 s (Warrior and Martial Artist unchanged).
+- The skill bar shows the seconds left on each cooldown, and the dark cooldown overlay now drains correctly for long cooldowns.
+
+## v0.16.5
+
+- Sorceress and Summoner skills recharge 30% slower (W/E 1.5 s → 1.95 s, R 10 s → 13 s; Q still has no cooldown).
+- The Sorceress's basic attack is now Magic Missile: a short-range (about 200 px), gently homing magic bolt; the third hit of the combo fires three missiles in a spread.
+
+## v0.16.4
+
+- The Sorceress jumps about 10% lower (jump peak about 172 → 154 px).
+
+## v0.16.3
+
+- Fix: summons (skeletons, mages, both golems) ignored every monster that arrived in a wave, so they stood behind the hero. Wave monsters kept a spawn flag that never counted down; it now does. (This also lets touch damage from wave monsters work as intended.)
+- Summons engage any monster within about 760 px of the hero, including ones just off screen.
+- With no monster around, skeletons and golems walk ahead of the hero to lead the charge; skeleton mages stay just behind.
+
+## v0.16.2 — Real art for the forms and summons
+
+- Werewolf, Bear and Polar Bear forms, and the Skeleton, Skeleton Mage, Earth Golem and Fire Golem summons, are now drawn with Higgsfield-made sprites (idle, walk, three-hit combo or attack, and hurt animations) instead of the procedural placeholders. The art is in the detailed painted style of the heroes: real bone skeletons, weathered cloth, mossy rock and molten lava.
+- Known limit: the Panther form keeps its procedural look.
+
+## v0.16.1
+
+- Summons jump: they hop across water and pits to the far bank, jump up steps and onto ledges, and fall off edges like the hero (one that falls in the water reappears beside you).
+- Summons are aggressive: they go after any monster on screen near you on their own, prefer monsters that threaten you or them, keep their target, run in when close and strike as soon as they reach (melee reach raised so they hit first).
+
+## v0.16.0
+
+Summoner rework.
+
+- Left tree (summons that fight until destroyed): **Summon Skeleton** raises one skeleton warrior per skill level (Lv 3 = 3); **Skeleton Mage** casts homing bolts from range (1 per 2 levels); **Earth Golem** is a tough tank (20 s or until destroyed); the ultimate is now **Fire Golem** (20 s or until destroyed), and monsters standing next to it keep burning.
+- Summons have their own life bar. Monsters target a summon that is clearly closer than the hero, their swings and thrown axes / magic hit summons, and a summon whose life runs out is unsummoned. Recasting replaces the summons of that kind at full life.
+- Right tree: **Werewolf** (speed: +0.1 move speed and faster swings per level, more damage per level), **Bear** (power: +15% extra damage per level, takes 30% less damage), ultimate **Polar Bear** (45% less damage). Werewolf, Bear and Polar Bear now stand upright. Panther Form is unchanged.
+- The forms and summons use procedural placeholder art; Higgsfield sprites can be dropped in under the atlas keys form_wolf, form_bear, form_beast, pet_skel, pet_mage, pet_golem and pet_fgolem.
+
+## v0.15.2 — Select screen text fits
+- Character select: the cards are a little taller and the class description wraps to the card width, shrinking its font if needed, so the text no longer spills below the card.
+
+## v0.15.1 — Facing fixes
+- Removed a leftover debug key: V mirrored every sprite, so after an accidental press the hero (and monsters) looked the wrong way and the arrows seemed reversed.
+- Skills that turn the hero around (two-way slashes, spins) now restore the original facing when they end or are interrupted by a hit, so you no longer come out of them facing backward.
+
+## v0.15.0 — Cheaper Warrior and Martial Artist skills
+- Warrior and Martial Artist skills cost about 1/5 of before (minimum 3) to fit their 10 starting MP. Warrior: Q 3, W 5, E 7-8, R 14. Martial Artist: Q 6, W 5, E 7-8, R 14. Skill levels still make them 8% cheaper per level. Sorcerer and Summoner costs are unchanged.
+
+## v0.14.9 — Starting MP per class
+- Starting max MP: Sorcerer and Summoner 50, Warrior and Martial Artist 10 (was 100 / 150 / 100 / 140). Skill costs and MP regeneration are unchanged for now, so the Warrior and Martial Artist cannot cast any skill at the start.
+
+## v0.14.8 — 50 starting HP
+- Every class now starts with 50 max HP (was Warrior 210, Sorcerer 140, Martial Artist 170, Summoner 160). Max HP still grows only from stat points: +5 per Life point, and +3 per Strength point for the Warrior.
+
+## v0.14.7 — Monsters strike when you are close
+- Any melee monster (goblin, slime, or an axe thrower up close) that already has you within striking distance attacks right away: it no longer waits for its turn or backs off, its cooldown is capped very short and the wind-up is about half as long. Monsters farther away still use the smarter positioning (waiting their turn, flanking).
+
+## v0.14.6 — Warrior Strength adds HP
+- Warrior: every point of Strength (from stat points or gear) also adds +3 max HP, on top of +5% damage.
+
+## v0.14.5 — Slower levelling
+- Experience is cut to 1/10 of before (multiplier 4 → 0.4): slime 4, wasp 6, goblins 6, Goblin Chief 104. The level curve is unchanged. Clearing all of Stage 1 now gives about 766 XP, which is Lv7.
+
+## v0.14.4 — Crouch fixes
+- Crouch-attacking is no longer an accidental shield: the low thrust still damages (and never misses), but it no longer cancels a monster's swing or stuns it for long, so monsters hit you normally while you crouch. Monsters treat a crouching or thrusting hero as an opening. The thrust also takes a little longer to recover.
+- The low thrust can hit monsters that are knocked down (keeping them down).
+- Fix: the Martial Artist looked like he was crouching during a double-tap dash (his jump clip's tuck frame). The dash now uses his running stride.
+- The level-up banner names the status key (T).
+
+## v0.14.3 — Smarter monsters, Dex Martial Artist
+- Fix: a monster that has already died can no longer be hit again, so summons and fast combos no longer juggle its body up into the sky.
+- Smarter melee monsters (goblins and slimes): only the two nearest press the attack at once while the rest hold at mid range and shuffle, waiting their turn. Attackers spread to both sides of you when the ground allows (flanking), sometimes step back when you swing at them, and rush in to punish openings: landing, the end of your combo, or getting hit.
+- Ranged goblins throw and cast more often while you are busy fighting, the axe thrower leads you when you move, and the shaman backs away faster when you close in.
+- Touching a monster now hurts: walking into one costs a little HP (half its normal hit, 10 for the chief), then you get the usual brief invulnerability. Knocked-down, frozen or stunned monsters don't hurt.
+- Martial Artist: damage now scales with Dex (+5% per point) instead of Strength, so Dex raises damage, dodge (+2.5% per point) and movement speed (+0.04 per point) together.
+
+## v0.14.2 — Fairer leap slam
+- The Goblin Chief's leap slam now hits 90% of the time if you are inside the red landing circle when he lands (jumping inside it does not save you). Anywhere outside the circle it always misses. A lucky escape shows "Dodged!".
+
+## v0.14.1 — Ranged goblins
+- Goblin Axe Thrower (orange-skinned goblin): keeps about 240 px away and lobs spinning hand axes in an arc. Up close it still swings its club.
+- Goblin Shaman (purple goblin): keeps its distance, glows while casting, and fires a slow magic orb straight at you. It has less HP than a normal goblin.
+- Both appear from the end of Stage 1-1 onward, mixed into the existing waves of Stages 1-2 to 1-4 and the throne hall.
+
+## v0.14.0 — Ground control, low thrust, real trees
+- The tutorial text now wraps inside its box, so the long last tip is readable. F1 closes the tutorial.
+- Dodge (G) is removed, with its HUD cooldown bar and tutorial step.
+- No steering in the air: the direction you hold when you jump is the direction you fly. Arrow keys and double-tap dash do nothing in the air.
+- Crouch + F is a low thrust at knee height instead of the standing combo.
+- The warrior's jump attack is an overhead chop straight down instead of a rising slash.
+- Trees are drawn with a tapered, shaded trunk, branches and a leaf crown lit from the upper left.
+- Fix: picking the Sorcerer, Martial Artist or Summoner on the select screen now starts that class (the first run used to force the Warrior for the tutorial).
+
+## v0.13.3 — No more drowning, bigger Icewall
 - Monsters no longer fall into the water. The moment one steps or is knocked over a gap it is set down on the nearest bank (knocked down for a moment), so nothing vanishes into the river.
 - A monster killed while over the water now dies on the bank and still gives its XP and loot.
 - Icewall is now a human-height wall of ice crystals with drifting frost, instead of a low strip of spikes. Its hit box grew to match.
